@@ -1,0 +1,57 @@
+stale check 5f897c34af7746de522c2f5b3dcb39c4ba4ec9e1 5f897c34af7746de522c2f5b3dcb39c4ba4ec9e1 True kernel 4
+base rho diff vs model.shape 0.0 twist diff 0.0
+bump diff vs ext.py v 1.2620113287731272e-16 s 4.496403249731884e-15
+  slope dv @ 63.33: left +0.000000 right +0.000000
+  slope ds @ 63.33: left +0.000000 right -0.000000
+  slope dv @ 85.00: left +0.000102 right +0.000147
+  slope ds @ 85.00: left -0.001011 right -0.001459
+  slope dv @ 100.00: left -0.000396 right -0.000396
+  slope ds @ 100.00: left +0.013986 right +0.013986
+  slope dv @ 115.00: left -0.000147 right -0.000189
+  slope ds @ 115.00: left +0.001460 right +0.001877
+  slope dv @ 126.67: left +0.000000 right +0.000000
+  slope ds @ 126.67: left -0.000000 right +0.000000
+constraint ('theta(u) strictly increasing', 0.0008031206031452465, True)
+constraint ('tip outermost: max rho', 1.0000000000000002, True)
+constraint ('valley order 0<s<45', [11.493038884378404, 14.855990074925026], True)
+constraint ('uth(z) min step along u', 0.0008031206031452465, True)
+constraint ('Bezier z(t) strictly increasing, 2000 samples', 0.08878612099945116, True)
+constraint ('bz.monotone()', None, True)
+constraint ('profile ends z', [0.0, 190.0], True)
+constraint ('r0 min (mm)', 43.34131972054695, True)
+constraint ('twist non-decreasing', 0.0035282105414298215, True)
+constraint ('model.constraints(base)', [], True)
+regressions built [] exact []
+claim mismatches []
+S10 before_built {'n': 45, 'n_le1': 35, 'within1': 77.77777777777779, 'need_le1_for_80': 36, 'near_limit': [], 'worst': [(1.191, 20.002404015631832, 90.0), (1.259, 20.002404015631832, 94.0), (1.263, 20.002404015631832, 92.0), (1.294, 20.002404015631832, 96.0), (1.406, 20.002404015631832, 98.0), (1.584, 0.07622492275092438, 94.0), (1.594, 0.07622492275092438, 90.0), (1.597, 0.07622492275092438, 96.0), (1.612, 0.07622492275092438, 98.0), (1.629, 0.07622492275092438, 92.0)]}
+S10 before_exact {'n': 45, 'n_le1': 35, 'within1': 77.77777777777779, 'need_le1_for_80': 36, 'near_limit': [], 'worst': [(1.191, 20.002404015631832, 90.0), (1.259, 20.002404015631832, 94.0), (1.263, 20.002404015631832, 92.0), (1.294, 20.002404015631832, 96.0), (1.406, 20.002404015631832, 98.0), (1.584, 0.07622492275092438, 94.0), (1.594, 0.07622492275092438, 90.0), (1.597, 0.07622492275092438, 96.0), (1.612, 0.07622492275092438, 98.0), (1.629, 0.07622492275092438, 92.0)]}
+S10 after_built {'n': 45, 'n_le1': 36, 'within1': 80.0, 'need_le1_for_80': 36, 'near_limit': [(0.9578, 20.002404015631832, 90.0), (1.0476, 20.002404015631832, 92.0)], 'worst': [(0.958, 20.002404015631832, 90.0), (1.048, 20.002404015631832, 92.0), (1.066, 20.002404015631832, 94.0), (1.124, 20.002404015631832, 96.0), (1.26, 20.002404015631832, 98.0), (1.587, 0.07622492275092438, 94.0), (1.598, 0.07622492275092438, 90.0), (1.599, 0.07622492275092438, 96.0), (1.614, 0.07622492275092438, 98.0), (1.633, 0.07622492275092438, 92.0)]}
+S10 after_exact {'n': 45, 'n_le1': 36, 'within1': 80.0, 'need_le1_for_80': 36, 'near_limit': [(0.9578, 20.002404015631832, 90.0), (1.0473, 20.002404015631832, 92.0)], 'worst': [(0.958, 20.002404015631832, 90.0), (1.047, 20.002404015631832, 92.0), (1.065, 20.002404015631832, 94.0), (1.124, 20.002404015631832, 96.0), (1.262, 20.002404015631832, 98.0), (1.587, 0.07622492275092438, 94.0), (1.598, 0.07622492275092438, 90.0), (1.599, 0.07622492275092438, 96.0), (1.614, 0.07622492275092438, 98.0), (1.633, 0.07622492275092438, 92.0)]}
+x0+20 z80-110 before built [(80.0, -0.7707), (82.0, -0.7511), (84.0, -0.775), (86.0, -0.8305), (88.0, -1.0746), (90.0, -1.1905), (92.0, -1.2628), (94.0, -1.259), (96.0, -1.2936), (98.0, -1.4065)]
+x0+20 z80-110 after built [(80.0, -0.5643), (82.0, -0.5231), (84.0, -0.5331), (86.0, -0.5836), (88.0, -0.8309), (90.0, -0.9578), (92.0, -1.0476), (94.0, -1.0656), (96.0, -1.1236), (98.0, -1.2601)]
+exclusions {'S01': {'total': 60, 'spread_excluded': 0, 'scored_before': 60, 'scored_after': 60}, 'S02': {'total': 75, 'spread_excluded': 1, 'scored_before': 74, 'scored_after': 74}, 'S03': {'total': 75, 'spread_excluded': 5, 'scored_before': 70, 'scored_after': 70}, 'S04': {'total': 75, 'spread_excluded': 5, 'scored_before': 70, 'scored_after': 70}, 'S05': {'total': 72, 'spread_excluded': 5, 'scored_before': 67, 'scored_after': 67}, 'S06': {'total': 70, 'spread_excluded': 5, 'scored_before': 65, 'scored_after': 65}, 'S07': {'total': 70, 'spread_excluded': 6, 'scored_before': 60, 'scored_after': 60}, 'S08': {'total': 70, 'spread_excluded': 10, 'scored_before': 51, 'scored_after': 52}, 'S09': {'total': 68, 'spread_excluded': 9, 'scored_before': 48, 'scored_after': 48}, 'S10': {'total': 57, 'spread_excluded': 5, 'scored_before': 45, 'scored_after': 45}, 'S11': {'total': 45, 'spread_excluded': 5, 'scored_before': 40, 'scored_after': 40}, 'S12': {'total': 41, 'spread_excluded': 5, 'scored_before': 36, 'scored_after': 36}, 'S13': {'total': 40, 'spread_excluded': 5, 'scored_before': 35, 'scored_after': 35}, 'S14': {'total': 40, 'spread_excluded': 5, 'scored_before': 35, 'scored_after': 35}, 'S15': {'total': 38, 'spread_excluded': 5, 'scored_before': 33, 'scored_after': 33}, 'S16': {'total': 35, 'spread_excluded': 5, 'scored_before': 30, 'scored_after': 30}, 'S17': {'total': 32, 'spread_excluded': 5, 'scored_before': 27, 'scored_after': 27}, 'S18': {'total': 30, 'spread_excluded': 5, 'scored_before': 25, 'scored_after': 25}, 'S19': {'total': 30, 'spread_excluded': 5, 'scored_before': 25, 'scored_after': 25}}
+S10 no-exclusion after: n 50 within1 72.0 mean 0.858462558455399
+S10 no-exclusion before: n 50 within1 70.0 mean 0.8761944703304959
+dv [ 0.       0.       0.00028  0.00386  0.00745  0.00743  0.00625  0.00442
+  0.0014  -0.00226 -0.00445 -0.00068  0.       0.     ]
+ds [ 0.      0.     -0.0136 -0.1821 -0.3318 -0.2759 -0.1512 -0.0438  0.0198
+  0.0659  0.0877  0.0125  0.      0.    ]
+| S01 | P->P | 0.13->0.13 | 100.0->100.0 | 1.62->1.62 | F->F | sil 0.41->0.41 bias +0.18->+0.18 | exact P->P / F->F n_rib 60
+| S02 | P->P | 0.15->0.15 | 100.0->100.0 | 1.02->1.02 | F->F | sil 0.08->0.08 bias +0.04->+0.04 | exact P->P / F->F n_rib 74
+| S03 | P->P | 0.12->0.12 | 100.0->100.0 | 1.04->1.04 | F->F | sil 0.13->0.13 bias +0.09->+0.09 | exact P->P / F->F n_rib 70
+| S04 | P->P | 0.19->0.19 | 100.0->100.0 | 0.49->0.49 | P->P | sil 0.11->0.11 bias +0.01->+0.01 | exact P->P / P->P n_rib 70
+| S05 | P->P | 0.24->0.24 | 100.0->100.0 | 0.31->0.31 | P->P | sil 0.20->0.20 bias -0.13->-0.13 | exact P->P / P->P n_rib 67
+| S06 | P->P | 0.28->0.28 | 100.0->100.0 | 0.26->0.26 | P->P | sil 0.15->0.15 bias +0.07->+0.07 | exact P->P / P->P n_rib 65
+| S07 | P->P | 0.27->0.27 | 91.7->91.7 | 0.35->0.35 | P->P | sil 0.19->0.18 bias -0.08->-0.07 | exact P->P / P->P n_rib 60
+| S08 | P->P | 0.36->0.34 | 90.2->90.4 | 0.25->0.25 | P->P | sil 0.18->0.25 bias +0.08->+0.13 | exact P->P / P->P n_rib 52
+| S09 | P->P | 0.43->0.43 | 87.5->89.6 | 0.29->0.29 | P->P | sil 0.34->0.21 bias -0.14->-0.03 | exact P->P / P->P n_rib 48
+| S10 | F->P | 0.52->0.51 | 77.8->80.0 | 0.40->0.42 | P->P | sil 0.34->0.23 bias -0.07->+0.09 | exact F->P / P->P n_rib 45
+| S11 | P->P | 0.49->0.49 | 87.5->87.5 | 0.49->0.49 | P->P | sil 0.24->0.19 bias -0.08->-0.05 | exact P->P / P->P n_rib 40
+| S12 | P->P | 0.47->0.47 | 86.1->86.1 | 0.38->0.35 | P->P | sil 0.22->0.15 bias +0.13->+0.07 | exact P->P / P->P n_rib 36
+| S13 | P->P | 0.41->0.41 | 88.6->88.6 | 0.48->0.48 | P->P | sil 0.18->0.18 bias -0.06->-0.08 | exact P->P / P->P n_rib 35
+| S14 | P->P | 0.31->0.31 | 100.0->100.0 | 0.34->0.34 | P->P | sil 0.16->0.16 bias +0.08->+0.08 | exact P->P / P->P n_rib 35
+| S15 | P->P | 0.23->0.23 | 100.0->100.0 | 0.51->0.51 | P->P | sil 0.16->0.16 bias -0.05->-0.05 | exact P->P / P->P n_rib 33
+| S16 | P->P | 0.27->0.27 | 100.0->100.0 | 0.47->0.47 | P->P | sil 0.11->0.11 bias -0.01->-0.01 | exact P->P / P->P n_rib 30
+| S17 | P->P | 0.25->0.25 | 100.0->100.0 | 0.16->0.16 | P->P | sil 0.11->0.11 bias +0.07->+0.07 | exact P->P / P->P n_rib 27
+| S18 | P->P | 0.26->0.26 | 100.0->100.0 | 0.27->0.27 | P->P | sil 0.22->0.22 bias +0.15->+0.15 | exact P->P / P->P n_rib 25
+| S19 | P->P | 0.33->0.33 | 100.0->100.0 | 0.74->0.74 | P->P | sil 0.24->0.24 bias +0.05->+0.05 | exact P->P / P->P n_rib 25

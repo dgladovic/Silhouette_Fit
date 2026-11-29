@@ -1,7 +1,7 @@
 # models/_common (kernel) — progress
 
 ## Status  (overwrite this block only)
-- Version: **v1** (2026-11-23). Gates A, B, C passed. Used by every model.
+- Version: **v4** (2026-11-29; v1 2026-11-23, gates A, B, C passed). v4 adds placement 'param' (M11); M01–M10 scores unchanged.
 - Known limits: loft simulator ±0.5 mm below 15 sections (exact enough at 15+); the drawn rim edge (z = 0–4 mm)
   is a rounded corner no smooth radius curve follows, so S01's outline fails for every model.
 - Next: none planned. Model runners report kernel problems here via the orchestrator.
@@ -96,3 +96,28 @@
 
 ### 2026-11-24 — F2: generated Fusion scripts verified
 - M03: Fusion = kernel within 0.007 mm; M02: within 0.21 mm (as built). The table-driven export works; the top 2 are buildable.
+
+### 2026-11-29 — target change: manual trace cut (user-confirmed)
+- `targets.MANUAL_CUTS`: the drawn rib starting at x0 = +40.6 mm is cut above **z = 68 mm**. There the rib goes behind the
+  rotating lobe at the fold and the tracer jumps to another line (slope 0.34 → 0.73). The user confirmed it by eye on
+  `work/probes/rib_check/rib_x0_+40.6.png`. The ribs at x0 = 0.1 and 20.0 were also checked: good traces, real model error.
+- Effect on M03 (same params and camera): front 14 → 15/19 (S08 passes), ribs 0.427 → 0.402 mm, rib max 6.58 → 2.35 mm.
+- **Models M01–M10 in `judge/RESULTS.md` were scored before this cut**; their ranking is unchanged until a re-run
+  (`python judge/run_round.py`).
+
+### 2026-11-29 — kernel v4: placement 'param' (Rhino/Grasshopper-style rib placement), for M11 (docs/05 §5.13)
+- What: a Shape may provide `uth(z)` → θ(u) of the section curve on a uniform grid of its parameter u over one quarter,
+  (nz|1, NU), monotone 0 → π/2. New placement `'param'`: tooth slots uniform in u with the same half-tooth-at-0 layout as
+  `'angle_half'` (W = 1/(N − 0.5) in u), the 6 base points per tooth uniform in u, then mapped to θ through uth. Rib
+  invariant = u (local θ at the start height → u through the inverse of uth there; θ(z) = uth_z(u)).
+- Changed: `geometry.py` (`Tables.uth`, `u_grid`, `_teeth_local(..., uth)`, `teeth_world`, `rib_start`, `rib_xy`);
+  `study.py` (`Shape(..., uth=None)`, the orientation wrapper and `_Wrap` pass uth through, `KERNEL_VERSION = 4`);
+  `fusion_template.py` (`UTHS` table: θ(u) at 201 uniform u per section; `teeth(..., uth)` 'param' branch). The loft
+  path needs no change (teeth are built per section and interpolated as before). E2 is unchanged (still arc / angle_half).
+- Gate: M03, M01, M07, M05 re-scored from their saved params with the saved camera, as built: every segment metric,
+  every rib residual, the outline and the 3/4 residual identical to before the change (max |Δ| = 0.0). Generated Fusion
+  script for M03: teeth identical to the v3 script (max |Δ| 0.0; only the new UTHS = None line and the branch were added).
+  Self-test: 'param' with an identity θ(u) = (π/2)·u reproduces 'angle_half' to 4e-14 mm.
+- M05 / judge/verify_e0.py: recomputation identical before and after v4. It does not match M05's saved metrics.json in
+  S08 rib_mean, S09 rib_mean / within1 only — that is the 2026-11-29 trace cut (x0 = +40.6 above z = 68), not the kernel.
+- Affects: no existing model (none uses 'param'); no re-runs triggered. Used by M11.

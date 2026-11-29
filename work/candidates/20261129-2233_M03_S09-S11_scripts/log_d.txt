@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "c:\Users\Dimi\Desktop\Lamp_scripts\Silhouette_Fit\work\candidates\20261123-2334_M03_S08-S11_scripts\fit_candidate.py", line 112, in <module>
+    print("\n".join(L)); print(out)
+    ~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\Dimi\AppData\Local\Programs\Python\Python313\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2192' in position 142: character maps to <undefined>

@@ -1,9 +1,9 @@
 # M03_spline_bez2d — progress
 
 ## Status  (overwrite this block only)
-- State: ACTIVE model (chosen 2026-11-24)
-- Best E0 (as built): front 14/19, 3/4 14/19, 16 params, Fusion-verified
-- Next: segment loop: S01 rim, waist S08-S11
+- State: reference (was active 2026-11-24 to 2026-11-29)
+- Best E0 (as built): front 15/19 (after trace cut), 3/4 14/19
+- Next: none
 
 ## Log  (append only, newest at the bottom)
 
@@ -276,3 +276,11 @@
 
 ### 2026-11-23 23:33 — made the ACTIVE model (kernel v3)
 - chosen by the user 2026-11-24 (rank 1); ACTIVE_MODEL.json points here; previous active fit (M05) backed up in work/history/
+
+### 2026-11-29 22:32 — re-scored after the x0=40.6 trace cut (no model change) (kernel v3)
+- front 14 -> 15/19 (S08 passes), ribs 0.427 -> 0.402 mm / 92.6 %, rib max 6.58 -> 2.35 mm
+- still failing: S01 (rim edge), S09-S11 (real waist error: drawn ribs x0 = 0.1 and 20.0, user-confirmed good traces)
+- numbers: work/probes/rib_check/M03_rescored_after_cut.json
+
+### 2026-11-29 23:40 — no longer active (kernel v4)
+- replaced by M11 on 2026-11-29 (user decision); M03 stays as reference

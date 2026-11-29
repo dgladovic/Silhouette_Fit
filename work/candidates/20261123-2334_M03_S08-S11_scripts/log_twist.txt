@@ -1,0 +1,12 @@
+start [0. 0. 0.] -> [ 0.022 -0.024  0.097] cost 72.72 [False, False, False]
+start [ 0.657 -1.105 -2.203] -> [ 0.022 -0.024  0.097] cost 72.72 [False, False, False]
+start [-2.321  1.504  1.981] -> [ 0.022 -0.024  0.097] cost 72.72 [False, False, False]
+start [0.512 1.102 0.209] -> [ 0.022 -0.024  0.097] cost 72.72 [False, False, False]
+Traceback (most recent call last):
+  File "c:\Users\Dimi\Desktop\Lamp_scripts\Silhouette_Fit\work\probes\20261123-2334_M03_waist\fit_candidate.py", line 107, in <module>
+    print("\n".join(L)); print(out)
+    ~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\Dimi\AppData\Local\Programs\Python\Python313\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2192' in position 123: character maps to <undefined>

@@ -284,3 +284,38 @@ runs + verifiers; fits are the slow part.
 
 Nothing on the plan itself. Waiting for: F1 dumps in `fusion_runs/`, then the user's "go" (after the restart that
 loads the Fusion MCP).
+
+---
+
+## 5.13 M11 — Rhino / Grasshopper construction (added 2026-11-29, after the M03 waist loop)
+
+**Why:** the M03 waist loop (`work/candidates/2026112*`) showed that S09–S11 need ribs whose spacing within a lobe changes
+with height. Equal-angle and equal-arc placement on a fixed base can't do that (switching between them changes the rib
+paths by 0.00 mm). The original lamp was made in Rhino + Grasshopper, where the ribs come from the **NURBS parameter u**
+of the section curve. That spacing follows the control points, so it shifts by itself when the section's control points
+change with height.
+
+**M11 definition (first version):**
+- Section: closed periodic **cubic NURBS** through 8 control points per turn (4 lobe-tip + 4 valley points, 4-fold
+  symmetric). The quarter is defined by the tip radius 1, the valley radius v(z), and **an angular offset s(z) of the valley
+  control point**, which shifts the parameter density between tip and flank. Fixed-shape start: fitted to M03's custom spline.
+- Ribs / teeth: placed at **uniform u** (new kernel placement `'param'`, rib invariant = u).
+- Radius, twist: M03's (2D Bézier radius, cubic twist at Bézier t; the Graph Mapper "Bezier" type is the same kind of
+  curve) + the kernel orientation offset. v(z), s(z): Catmull-Rom on 4 knots (0, 63, 127, 190).
+- Settings: M03's (N 23, H 2.0, 30 Bézier-t sections).
+- Kernel v4 adds `'param'` placement. Gate: M01–M10 scores unchanged (they never use it).
+
+**Success:** better than M03 on S09–S11 (ribs x0 = 0.1 / 20.0) **without** losing held-out 3/4 segments. If it fails,
+M03 stays the final model (user decision, 2026-11-29).
+
+**M11 result (2026-11-29, kernel v4, verified by judge/verify_e0.py):** front **18/19**, 3/4 **16/19**, ribs 0.28 mm, outline
+max 0.41 mm, 3/4 mean 0.56 mm, cost 35.9, 24 params. M03 for comparison: 15/19, 14/19, 0.40 mm, cost 68.0. No segment lost in
+either view; still failing: front S10 (78 % ≤ 1 mm), 3/4 S01–S03 (rim). Waist ribs x0 = 0.1 / 20.0: 2.02 / 1.68 → 1.63 / 1.06 mm.
+**Mechanism:** most of the gain comes from *fitting the base shape* (16-point NURBS section, valley about 0.015 below the custom
+spline), not from u-placement drift (v, s stay nearly constant; 'angle_half' with M11's params still gives 17/19, 15/19).
+The section uses 16 control points per turn (8 or 12 points couldn't match the custom spline). Not yet built in Fusion (task F3).
+
+**M12 control (2026-11-29, verified):** M03 with the custom spline's r_mults fitted (25 params). Front **19/19** but 3/4 only
+**10/19** (5–14/19 depending on the tip constraint): the free base trades shape against radius/twist and overfits the
+front view. Waist ribs x0 = 0.1 / 20.0: 0.99 / 0.97 mm. Judge scores (same rules): **M11 0.802**, M12 0.725, M03 0.706.
+Verdict: fitting the base is what fixes the waist, and M11's NURBS section does the same while staying consistent with the held-out 3/4 view.

@@ -15,6 +15,8 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 TDIR = os.path.join(ROOT, 'targets')
 sys.path.insert(0, ROOT)
 
+# user-confirmed trace errors (rib start x0 mm -> cut height mm): above the cut the tracer follows a different line
+MANUAL_CUTS = {40.6: (68.0, 'rib goes behind the rotating lobe at the fold; tracer jumps lines (slope 0.34 -> 0.73), confirmed by the user 2026-11-29')}
 ROW_CUT = 590            # 3/4 drawing: rows below belong to the foot (not scored)
 V34_ROWS_STEP = 4
 
@@ -82,11 +84,14 @@ def build():
         X = np.array([np.where(zs <= r[0].max(), np.interp(zs, r[0], r[1]), np.nan) for r in runs])
         spread = np.nanmax(X, 0) - np.nanmin(X, 0)
         spread = np.where(np.isfinite(spread), spread, 99.0)
+        for cx, (cz, why) in MANUAL_CUTS.items():
+            if abs(x0 - cx) < 0.5:
+                spread = np.where(zs > cz, 99.0, spread)
         ribs.append(dict(x0=float(x0), z0=float(z0), z=[round(float(v), 3) for v in zs], x=[round(float(v), 3) for v in xt[o]],
                          spread=[round(float(v), 3) for v in spread]))
     json.dump(dict(note='traced drawing ribs (checkpoints.trace_all, >= 30 points); start (x0, z0) on the bottom rim. '
                         'spread = disagreement of tracer runs (snap 1/2/3 px); scoring skips points with spread > 1 mm',
-                   max_spread_mm=1.0, ribs=ribs), open(os.path.join(fd, 'ribs.json'), 'w'))
+                   max_spread_mm=1.0, manual_cuts={str(k): v for k, v in MANUAL_CUTS.items()}, ribs=ribs), open(os.path.join(fd, 'ribs.json'), 'w'))
 
     # ---- noise floors ------------------------------------------------------------------------
     noise = {}

@@ -161,3 +161,15 @@ F2 done: Fusion builds of M03 / M02 match the kernel within 0.007 / 0.21 mm. Nex
 
 ## 2026-11-24 — M03 is the active model
 User chose M03. `ACTIVE_MODEL.json` points to `models/M03_spline_bez2d`; Fusion script `models/M03_spline_bez2d/fusion/M03/`. Old M05 pipeline kept as reference (backup in `work/history/`). Next: segment loop on S01 and S08–S11 (docs/04).
+
+## 2026-11-29 — M11 (Rhino/Grasshopper-style NURBS section) beats M03
+Kernel v4 (rib placement by NURBS parameter u; other models unchanged, gate passed). M11: front 18/19, 3/4 16/19, ribs 0.28 mm (M03: 15/19, 14/19, 0.40). Verified. Gain mostly from fitting the base shape. Next: Fusion build F3 of M11, then decide whether M11 becomes the active model.
+
+## 2026-11-29 — M12 control: fitted custom spline
+Front 19/19 but 3/4 10/19 (overfits the front). Judge: M11 0.802 > M12 0.725 > M03 0.706. M11 Fusion build verified (F3, 0.011 mm). Recommendation: make M11 the active model (user decision pending).
+
+## 2026-11-29 — M11 is the active model
+User switched from M03 to M11 (`ACTIVE_MODEL.json`, CLAUDE.md rule 3). Next: segment loop on S10.
+
+## 2026-11-29 — M11 final
+User kept M11 as is (front 18/19, 3/4 16/19). S10 recorded as the drawing's limit beside the crossing fold (two neighbouring ribs off in opposite directions, see work/probes/s10_view/). The S10 candidate (verified) was not applied.

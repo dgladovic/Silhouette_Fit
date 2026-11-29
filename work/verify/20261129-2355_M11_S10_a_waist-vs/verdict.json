@@ -1,0 +1,83 @@
+{
+ "verdict": "ACCEPT",
+ "candidate": "work/candidates/20261129-2343_M11_S10_a_waist-vs",
+ "active": "M11",
+ "base_params": "models/M11_rhino_nurbs/E0_fit/params.json",
+ "base_sha1": "5f897c34af7746de522c2f5b3dcb39c4ba4ec9e1",
+ "stale": false,
+ "kernel": 4,
+ "camera": "saved M11 E0 camera, fixed",
+ "constraints_failed": [],
+ "claim_mismatches": [],
+ "regressions_built": [],
+ "regressions_exact": [],
+ "v34_passes_lost": [],
+ "target": "S10 front F->P (as built and exact)",
+ "s10_margin": {
+  "n": 45,
+  "n_le_1mm": 36,
+  "needed": 36,
+  "within1": 80.0,
+  "deciding": "x0 +20.0 z 90: 0.9578 mm",
+  "within_0p05_of_limit": [
+   "x0 +20.0 z 90: 0.958 (pass side)",
+   "x0 +20.0 z 92: 1.048 (fail side)"
+  ]
+ },
+ "exclusions": {
+  "S10_spread_excluded": "5 of 57 (8.8 %), same set before/after, standard rib_set protocol; plus 7 hidden",
+  "S10_without_exclusions": "within1 70.0 -> 72.0 %, fails both before and after"
+ },
+ "caveats": [
+  "S10 passes exactly at the 80 % within1 threshold: one checkpoint (0.958 mm, 0.042 mm margin) decides it",
+  "bump is Catmull-Rom with uniform local parameter on unequal spans (21.7 / 15 / 15 / 11.7 mm): tiny slope step in z at 85 and 115 (ds -0.0010 vs -0.0015 deg/mm), invisible; zero slope at 63.3 / 126.7 as claimed",
+  "ext.py docstring says outer pad at 148.3, code uses 138.3 (no effect)",
+  "not representable by params.json alone: adoption needs the waist knots in models/M11 model.py + Fusion template, re-export, Fusion re-check"
+ ],
+ "recomputed": {
+  "built_before": {
+   "front_pass": 18,
+   "v34_pass": 16,
+   "sil_max": 0.4077367112242314,
+   "rib_mean": 0.2801090295175998,
+   "within1": 95.53571428571429,
+   "rib_max": 1.772202254593978,
+   "v34_mean": 0.5648590617405564,
+   "v34_max": 3.019049965515963,
+   "n_rib": 896
+  },
+  "built_after": {
+   "front_pass": 19,
+   "v34_pass": 16,
+   "sil_max": 0.4077367112242314,
+   "rib_mean": 0.27841964547114306,
+   "within1": 95.76365663322186,
+   "rib_max": 1.7713119517477054,
+   "v34_mean": 0.5644256823141786,
+   "v34_max": 3.0190499711157077,
+   "n_rib": 897
+  },
+  "exact_before": {
+   "front_pass": 18,
+   "v34_pass": 16,
+   "sil_max": 0.40784106314625035,
+   "rib_mean": 0.28010481498193734,
+   "within1": 95.53571428571429,
+   "rib_max": 1.7722528178983623,
+   "v34_mean": 0.5648645127382655,
+   "v34_max": 3.0198733731703866,
+   "n_rib": 896
+  },
+  "exact_after": {
+   "front_pass": 19,
+   "v34_pass": 16,
+   "sil_max": 0.40784106314625035,
+   "rib_mean": 0.27842905410553465,
+   "within1": 95.76365663322186,
+   "rib_max": 1.7713783562882526,
+   "v34_mean": 0.564386892041209,
+   "v34_max": 3.0198733731703866,
+   "n_rib": 897
+  }
+ }
+}

@@ -1,0 +1,332 @@
+{
+ "id": "M12",
+ "title": "fitted custom spline base (9 r_mults) + 7-point 2D Bezier radius + cubic twist at Bezier t (M03 + fitted base)",
+ "folder": ".",
+ "n_params": 25,
+ "settings": {
+  "N": 23,
+  "H": 2.0,
+  "placement": "angle_half",
+  "target_w": 9.0,
+  "sections": {
+   "mode": "bezier_t",
+   "count": 30
+  }
+ },
+ "source": "M03 (../FulLTextureLamp: calculate_2d_bezier_profile_7, calculate_bezier_twist at Bezier t, N 23 / 0.20 cm, 30 sections uniform in t) + ../BaseScript custom spline with r_mults free, phi_increments fixed; start = M03 E0 fit",
+ "kernel": 4,
+ "built": {
+  "front_pass": 19,
+  "v34_pass": 10,
+  "sil_max": 0.36221925457729753,
+  "rib_mean": 0.22579104211087309,
+  "within1": 97.10144927536231,
+  "rib_max": 1.3106699496685934,
+  "v34_mean": 0.8212162518902136,
+  "v34_max": 3.1546546172561842,
+  "n_rib": 897
+ },
+ "exact": {
+  "front_pass": 19,
+  "v34_pass": 10,
+  "sil_max": 0.36223378142844354,
+  "rib_mean": 0.22577750725306983,
+  "within1": 97.10144927536231,
+  "rib_max": 1.3106649279760347,
+  "v34_mean": 0.8212215323360044,
+  "v34_max": 3.1554246002909476,
+  "n_rib": 897
+ },
+ "seg_front": [
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true
+ ],
+ "seg_v34": [
+  false,
+  false,
+  false,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  false,
+  true,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "seg_front_exact": [
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true
+ ],
+ "seg_rib_mean": [
+  0.0929503119384875,
+  0.1250299075003154,
+  0.16452277556011388,
+  0.17972356052604185,
+  0.1633188620807481,
+  0.1670993700479676,
+  0.210340243994263,
+  0.35581503458995684,
+  0.3876804260384912,
+  0.42458085044634514,
+  0.3685037374777638,
+  0.2892425892051993,
+  0.28211392505789573,
+  0.23654525950337155,
+  0.2290131715845224,
+  0.22857729010067498,
+  0.17357819035280983,
+  0.18313275792980882,
+  0.23924135128289492
+ ],
+ "seg_v34_mean": [
+  1.7357164554647972,
+  1.4209076145458717,
+  1.1398651384988292,
+  0.7173053760739784,
+  0.4805770041476322,
+  0.38336769467210274,
+  0.3766999644684558,
+  0.6430725401653384,
+  0.5046828864016116,
+  0.24084343100394145,
+  0.5040351888370117,
+  0.6368287856243904,
+  0.799448844136069,
+  0.6362390518338334,
+  0.8269445048963062,
+  0.9797238058050134,
+  0.9834631101868698,
+  1.0920887351047341,
+  1.1611835264616905
+ ],
+ "seg_sil_max": [
+  0.18027650340910384,
+  0.08169969694681356,
+  0.07159216038765237,
+  0.22604774562340424,
+  0.11324059637229311,
+  0.11327042991908343,
+  0.24969549568564275,
+  0.36221925457729753,
+  0.260675327345254,
+  0.21138230645071587,
+  0.29425193722768483,
+  0.3143948633556022,
+  0.27636985435273687,
+  0.23159336712666345,
+  0.23294811104102564,
+  0.08387958666827444,
+  0.14118198899811318,
+  0.1566767365487749,
+  0.13964011633336781
+ ],
+ "locality": 0.4194990234872964,
+ "locality_twist": 0.42053993557494007,
+ "locality_radius": 0.41845811139965267,
+ "smooth": {
+  "r0_inflections": 0,
+  "twist_inflections": 1,
+  "extra": 0,
+  "score": 1.0
+ },
+ "constraints": [],
+ "loft_dev_20": 0.0002876436541185967,
+ "loft_gate_sections": 39,
+ "buildable": true,
+ "fit": {
+  "cost": 26.610679436615772,
+  "nfev": 16,
+  "cap_hit": [
+   false,
+   false,
+   false
+  ],
+  "best_start": "pool:M05_E0",
+  "starts": [
+   {
+    "start": "own start (P0)",
+    "cost": 26.828801073664938,
+    "nfev": 17,
+    "cap_hit": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "start": "pool:M01_E0",
+    "cost": 28.14001004540516,
+    "nfev": 17,
+    "cap_hit": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "start": "pool:M05_E0",
+    "cost": 26.610679436615772,
+    "nfev": 16,
+    "cap_hit": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "start": "pool:M02_X1c",
+    "cost": 36.661471445297614,
+    "nfev": 20,
+    "cap_hit": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "start": "pool:M01_E0v2",
+    "cost": 27.890748931496706,
+    "nfev": 20,
+    "cap_hit": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "start": "pool:M02_E0v2",
+    "cost": 35.5486959345847,
+    "nfev": 17,
+    "cap_hit": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "start": "pool:M03_E0v2",
+    "cost": 30.51063401658581,
+    "nfev": 19,
+    "cap_hit": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "start": "pool:M04_E0v2",
+    "cost": 28.19535980009572,
+    "nfev": 16,
+    "cap_hit": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "start": "pool:M05_E0v2",
+    "cost": 26.899661589591997,
+    "nfev": 15,
+    "cap_hit": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "start": "pool:M06_E0v2",
+    "cost": 27.983908931554172,
+    "nfev": 16,
+    "cap_hit": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "start": "pool:M07_E0v2",
+    "cost": 28.13457056125543,
+    "nfev": 22,
+    "cap_hit": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "start": "pool:M08_E0v2",
+    "cost": 26.74492883869897,
+    "nfev": 27,
+    "cap_hit": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "start": "pool:M09_E0v2",
+    "cost": 28.640106587816934,
+    "nfev": 15,
+    "cap_hit": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "start": "pool:M10_E0v2",
+    "cost": 26.845511500458176,
+    "nfev": 19,
+    "cap_hit": [
+     false,
+     false,
+     false
+    ]
+   }
+  ],
+  "fit_seconds": 184.4
+ }
+}

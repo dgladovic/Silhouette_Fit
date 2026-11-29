@@ -5,7 +5,11 @@ A *shape* (returned by a model's curves(p)) has:
     shape.r0(z)    petal-tip radius mm            shape.twist(z)  rotation deg
     shape.rho(z)   base ρ(θ) on bases.TH, (nz|1, NTH)
     shape.zt(u)    optional: height at curve parameter u in 0..1 (for 'bezier_t' sections)
-*settings*: dict(N, H, placement 'arc'|'angle_half', target_w (mm), fill (1.0), sections=dict(mode, count | z))
+    shape.uth(z)   optional (kernel v4): θ(u) of the section curve on a uniform grid of its parameter u over one quarter,
+                   (nz|1, NU), monotone 0..π/2. Needed for placement 'param'.
+*settings*: dict(N, H, placement 'arc'|'angle_half'|'param', target_w (mm), fill (1.0), sections=dict(mode, count | z))
+placement 'param' (v4, Rhino/Grasshopper style): teeth slots uniform in the curve parameter u (half tooth at u = 0, like
+'angle_half' in θ), mapped to θ through uth; rib invariant = u.
 
 World frame: Z up, front camera at -Y shows X. One quarter = local θ 0..90°, rotated by twist.
 """
@@ -27,11 +31,19 @@ class Tables:
         self.rho = np.broadcast_to(rho, (len(Z), rho.shape[-1])) if rho.shape[0] == 1 else rho
         S = arc_table(rho)
         self.S = np.broadcast_to(S, (len(Z), S.shape[-1])) if S.shape[0] == 1 else S
+        self.uth = None                                     # v4: θ(u) table for placement 'param'
+        if hasattr(shape, 'uth'):
+            uth = np.asarray(shape.uth(Z), float)
+            self.uth = np.broadcast_to(uth, (len(Z), uth.shape[-1])) if uth.shape[0] == 1 else uth
+
+
+def u_grid(uth):
+    return np.linspace(0.0, 1.0, np.shape(uth)[-1])
 
 
 # ------------------------------------------------------------------------------------------------ teeth
-def _teeth_local(r0, rho, S, st):
-    """(N, 7, 2) local points: p1, 4 base-arc points, p2, apex."""
+def _teeth_local(r0, rho, S, st, uth=None):
+    """(N, 7, 2) local points: p1, 4 base-arc points, p2, apex. uth: θ(u) row, needed for placement 'param'."""
     N, H = int(st['N']), float(st['H'])
     f = float(st.get('fill', 1.0))
     u6 = np.linspace(0, 1, 6)
@@ -51,6 +63,10 @@ def _teeth_local(r0, rho, S, st):
         w = np.r_[Wd / 2, np.full(N - 1, Wd)]
         a0 = a0 + np.r_[0.0, (w[1:] - f * w[1:]) / 2]
         th = a0[:, None] + (f * w)[:, None] * u6[None, :]
+        if st.get('placement') == 'param':                  # v4: same layout in the curve parameter u (0..1), then u -> θ
+            if uth is None:
+                raise ValueError("placement 'param' needs shape.uth")
+            th = np.interp(th / (np.pi / 2), u_grid(uth), uth)
     rr = r0 * np.interp(th, TH, rho)
     P = np.stack([rr * np.cos(th), rr * np.sin(th)], -1)               # (N, 6, 2)
     d = P[:, -1] - P[:, 0]
@@ -65,7 +81,7 @@ def teeth_world(tb, st):
     """(nz, N, 7, 2) world points of ONE quarter at every height of the Tables."""
     out = []
     for i in range(len(tb.Z)):
-        P = _teeth_local(tb.r0[i], tb.rho[i], tb.S[i], st)
+        P = _teeth_local(tb.r0[i], tb.rho[i], tb.S[i], st, None if tb.uth is None else tb.uth[i])
         a = np.radians(tb.rot[i]); c, s = np.cos(a), np.sin(a)
         out.append(P @ np.array([[c, s], [-s, c]]))
     return np.array(out)
@@ -125,7 +141,7 @@ def points(shape, Z, st, built=True):
 # ------------------------------------------------------------------------------------------------ ribs
 def rib_start(shape, st, x0, z0):
     """Invariant of the model rib through the drawn start point (x0 mm, z0 mm) on the front side.
-    'arc' placement: arc-length fraction inside its quarter; 'angle_half': local angle."""
+    'arc' placement: arc-length fraction inside its quarter; 'angle_half': local angle; 'param' (v4): curve parameter u."""
     tb = Tables(shape, [z0])
     th = np.radians(np.linspace(-180, 0, 20001))
     rot0 = np.radians(tb.rot[0])
@@ -136,14 +152,20 @@ def rib_start(shape, st, x0, z0):
     q = np.floor(theta0 / (np.pi / 2)); local = theta0 - q * np.pi / 2
     if st.get('placement', 'arc') == 'arc':
         return q, float(np.interp(local, TH, tb.S[0]) / tb.S[0][-1])
+    if st.get('placement') == 'param':
+        return q, float(np.interp(local, tb.uth[0], u_grid(tb.uth[0])))
     return q, float(local)
 
 
 def rib_xy(tb, st, q, inv):
     xs, ys = np.empty(len(tb.Z)), np.empty(len(tb.Z))
     arc = st.get('placement', 'arc') == 'arc'
+    par = st.get('placement') == 'param'
     for j in range(len(tb.Z)):
-        th_l = np.interp(inv * tb.S[j][-1], tb.S[j], TH) if arc else inv
+        if par:
+            th_l = np.interp(inv, u_grid(tb.uth[j]), tb.uth[j])
+        else:
+            th_l = np.interp(inv * tb.S[j][-1], tb.S[j], TH) if arc else inv
         rho = np.interp(th_l, TH, tb.rho[j])
         phi = th_l + q * np.pi / 2 + np.radians(tb.rot[j])
         xs[j] = tb.r0[j] * rho * np.cos(phi); ys[j] = tb.r0[j] * rho * np.sin(phi)

@@ -24,7 +24,7 @@ designer tools) live one level up in `../` (`BaseScript`, `FulLTextureLamp`, `Gr
    the Fusion scripts is really mm.
 2. **One geometry, two copies**: `model.py` replicates the Fusion scripts exactly. Change one → change the other in the
    same task, and flag that a Fusion re-check (DumpCanvas / TwoTriangles) is needed.
-3. **Active model** = `ACTIVE_MODEL.json` → **M03** (`models/M03_spline_bez2d`, since 2026-11-24). Change it only via the
+3. **Active model** = `ACTIVE_MODEL.json` → **M11** (`models/M11_rhino_nurbs`, since 2026-11-29; before: M03). Change it only via the
    segment loop: candidate in `work/candidates/` → `fit-verifier` → copy to `E0_fit/params.json` (back up first to
    `work/history/`) → re-export the Fusion script (`fusion_template.export`) → log in the model's `PROGRESS.md`.
    The old rose pipeline (`fit_ribs_result.json`, `apply_ribs_fit.py`, `Grasshoper_full/`) is M05, kept as reference only.

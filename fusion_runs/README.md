@@ -54,3 +54,10 @@ warning. Claude then compares each dump with the kernel's as-built prediction (a
 | F2-1 M03 | 23 | **mean 0.003 / max 0.007 mm** | generated script = kernel exactly (30 Bézier-t sections) |
 | F2-2 M02 | 22 | **mean 0.031 / max 0.21 mm** | exact curves differ from the build by up to 1.3 mm at the rim/neck (15 sections); the loft simulator predicted it |
 Both top models pass the buildability gate in real Fusion. The dumps were first saved inside `models/*/fusion/*/fusion_runs/` and then moved here.
+
+## F3 — build M11 (manual)
+| Run | Script folder to add in Fusion's Scripts dialog | Then | Save the dump as |
+|---|---|---|---|
+| F3-1 | `Silhouette_Fit/models/M11_rhino_nurbs/fusion/M11` (30 sections, 23 teeth, 'param' placement: first real test of this branch) | DumpCanvas | `fusion_runs/F3-1_M11.txt` |
+New empty design; note build time and warnings. Save the dump into `fusion_runs/` (last time it landed in the model's fusion folder, which is also fine).
+| F3-1 | 2026-11-29 | — | M11 Fusion build vs kernel as built: outline mean 0.003 / max 0.011 mm, 23 bodies. The 'param' placement works in Fusion. |

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\Users\Dimi\Desktop\Lamp_scripts\Silhouette_Fit\models\M11_rhino_nurbs\E2_tri_width\run_param.py", line 20, in <module>
+    print("\n".join(lines))
+    ~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Dimi\AppData\Local\Programs\Python\Python313\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u0394' in position 91: character maps to <undefined>

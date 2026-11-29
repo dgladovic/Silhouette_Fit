@@ -4,7 +4,7 @@ Study runner: model loading, E0 fit, E1-E6 sweeps, summaries, PROGRESS.md loggin
 Model contract (models/Mxx_*/model.py):
     ID, TITLE, SETTINGS (N, H, placement, target_w, sections), SOURCE (where the settings come from)
     NAMES, P0, LB, UB                        parameter names / start / bounds (numpy-able lists)
-    shape(p)       -> Shape(r0=fn, twist=fn, rho=fn[, zt=fn])
+    shape(p)       -> Shape(r0=fn, twist=fn, rho=fn[, zt=fn][, uth=fn])   (uth: v4, for placement 'param')
     penalty(p)     -> extra residuals (smoothness, soft constraints), may be empty
     constraints(p) -> list of failure strings (empty = buildable)
     optional: refine(p, info, fit, evaluate_both) -> (p, info)  for M04-style key refinement
@@ -20,7 +20,8 @@ import targets as T
 import geometry as G
 import score as SC
 
-KERNEL_VERSION = 3
+KERNEL_VERSION = 4
+# v4: placement 'param' (teeth/ribs at uniform curve parameter u of the section; Shape.uth). Nothing else changed.
 # v3: every model gets a free global orientation offset (deg) appended by the kernel (load_model)
 ORIENT = os.environ.get('STUDY_NO_ORIENT') != '1'
 ORIENT_BOUND = 15.0
@@ -31,10 +32,12 @@ MODELS = os.path.join(ROOT, 'models')
 
 
 class Shape:
-    def __init__(self, r0, twist, rho, zt=None):
+    def __init__(self, r0, twist, rho, zt=None, uth=None):
         self.r0, self.twist, self.rho = r0, twist, rho
         if zt is not None:
             self.zt = zt
+        if uth is not None:
+            self.uth = uth
 
 
 def _wrap_orient(mod):
@@ -51,7 +54,7 @@ def _wrap_orient(mod):
 
     def shape(p):
         p = np.asarray(p, float); sh = base_shape(p[:n]); o = float(p[n])
-        return Shape(sh.r0, (lambda z, f=sh.twist: f(z) + o), sh.rho, getattr(sh, 'zt', None))
+        return Shape(sh.r0, (lambda z, f=sh.twist: f(z) + o), sh.rho, getattr(sh, 'zt', None), getattr(sh, 'uth', None))
     mod.shape = shape
     mod.penalty = lambda p: base_pen(np.asarray(p, float)[:n])
     mod.constraints = lambda p: base_cons(np.asarray(p, float)[:n])
@@ -252,6 +255,8 @@ class _Wrap:
         self.r0 = r0 or sh.r0; self.twist = twist or sh.twist; self.rho = sh.rho
         if hasattr(sh, 'zt'):
             self.zt = sh.zt
+        if hasattr(sh, 'uth'):
+            self.uth = sh.uth
 
 
 def _levels(model, sh, cam, base_res, variants):

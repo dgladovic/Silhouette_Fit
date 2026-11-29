@@ -1,9 +1,10 @@
 {
- "active": "M03",
- "folder": "models/M03_spline_bez2d",
- "params": "models/M03_spline_bez2d/E0_fit/params.json",
- "fusion_script": "models/M03_spline_bez2d/fusion/M03/M03.py",
- "since": "2026-11-24",
- "why": "rank 1 in the model study (judge/RESULTS.md); Fusion build F2-1 matches the kernel within 0.007 mm",
- "previous": "M05 (fit_ribs_result.json + Grasshoper_full/, backup in work/history/2026-11-24_fit_ribs_result_M05_before_M03.json) — kept untouched as reference"
+ "active": "M11",
+ "folder": "models/M11_rhino_nurbs",
+ "params": "models/M11_rhino_nurbs/E0_fit/params.json",
+ "fusion_script": "models/M11_rhino_nurbs/fusion/M11/M11.py",
+ "kernel": 4,
+ "since": "2026-11-29",
+ "why": "best judge score (0.802: front 18/19, held-out 3/4 16/19, ribs 0.28 mm); Fusion build F3-1 matches the kernel within 0.011 mm; M12 control showed a fully free spline overfits the front (3/4 10/19)",
+ "previous": "M03 (models/M03_spline_bez2d), backup work/history/2026-11-29_ACTIVE_MODEL_M03.json"
 }
