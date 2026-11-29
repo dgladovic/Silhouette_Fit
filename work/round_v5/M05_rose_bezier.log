@@ -1,0 +1,15 @@
+
+== E0_fit: exit 0, 981 s
+
+== E1_tri_count: exit 0, 985 s
+
+== E2_tri_width: exit 0, 987 s
+
+== E3_tri_height: exit 0, 990 s
+
+== E4_twist: exit 0, 995 s
+
+== E5_radius: exit 0, 1000 s
+
+== E6_sections: exit 0, 1003 s
+{'front_pass': 6, 'v34_pass': 10, 'sil_max': 1.581114136410875, 'rib_mean': 0.6465261432253819, 'within1': 79.082774049217, 'rib_max': 3.1000850237489885, 'v34_mean': 0.8198349711242893, 'v34_max': 3.2106479307892966, 'n_rib': 894}

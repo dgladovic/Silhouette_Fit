@@ -1,0 +1,592 @@
+{
+ "model": "M11",
+ "tag": "joint-base",
+ "description": "M11 base knots v/s at z 0, 63 + orient + camera, joint",
+ "v34_used_in_fit": true,
+ "note_v34": "3/4 drawing used in the fit -> 3/4 is no longer an independent check",
+ "base": {
+  "params": "models/M11_rhino_nurbs/E0_fit/params.json",
+  "camera": [
+   59.98642469513042,
+   21.822223222104466,
+   2.591670493137051,
+   342.6824355750891,
+   535.552804140646,
+   0.0005600935708073934,
+   1.0
+  ]
+ },
+ "free_params": [
+  "v@0",
+  "v@63",
+  "s@0",
+  "s@63",
+  "orient_deg"
+ ],
+ "local_bumps": {
+  "keys": [],
+  "basis": "uniform cubic B-spline, centres z 0 / 7.5 / 15 mm, spacing 7.5 -> exactly 0 for z >= 30",
+  "units": {
+   "dr": "mm added to r0",
+   "dv": "added to valley radius ratio v",
+   "ds": "deg added to s",
+   "dt": "deg added to twist"
+  },
+  "values": {}
+ },
+ "names": [
+  "P0.r",
+  "P1.r",
+  "P1.z",
+  "P2.r",
+  "P2.z",
+  "P3.r",
+  "P3.z",
+  "P4.r",
+  "P4.z",
+  "P5.r",
+  "P5.z",
+  "P6.r",
+  "k1",
+  "k2",
+  "max_angle",
+  "v@0",
+  "v@63",
+  "v@127",
+  "v@190",
+  "s@0",
+  "s@63",
+  "s@127",
+  "s@190",
+  "orient_deg"
+ ],
+ "values": [
+  81.00723201241273,
+  124.71816478269209,
+  36.78389843675214,
+  106.20123632927907,
+  59.896181704082515,
+  139.67771855792404,
+  90.46154965993415,
+  89.68828613792851,
+  128.67605441378598,
+  89.03771704644898,
+  147.04150287518402,
+  43.34131972054695,
+  0.028338844186240615,
+  0.8068193374023437,
+  90.46700360138236,
+  0.6374225952368356,
+  0.6359624276080845,
+  0.6369953066350477,
+  0.6226122366383079,
+  11.914939437521351,
+  11.812662721256526,
+  12.27445518902032,
+  14.855990074925026,
+  -0.6468161957174805
+ ],
+ "settings": {
+  "N": 23,
+  "H": 2.0,
+  "placement": "param",
+  "target_w": 9.0,
+  "sections": {
+   "mode": "bezier_t",
+   "count": 30
+  }
+ },
+ "camera": [
+  60.982062655223174,
+  21.88029879310396,
+  2.587886470233613,
+  343.0044833286188,
+  533.7569333612121,
+  0.0006684077737304421,
+  1.0
+ ],
+ "params_changed": [
+  {
+   "name": "v@0",
+   "old": 0.6389236138939864,
+   "new": 0.6374225952368356
+  },
+  {
+   "name": "v@63",
+   "old": 0.6375540516923502,
+   "new": 0.6359624276080845
+  },
+  {
+   "name": "s@0",
+   "old": 12.044066156890276,
+   "new": 11.914939437521351
+  },
+  {
+   "name": "s@63",
+   "old": 11.796119434920191,
+   "new": 11.812662721256526
+  },
+  {
+   "name": "orient_deg",
+   "old": -0.7244740682607635,
+   "new": -0.6468161957174805
+  }
+ ],
+ "constraints": "OK",
+ "fit": {
+  "cost": 66.33785348451417,
+  "cost0": 106.15185977626541,
+  "nfev": 15,
+  "cap_hit": [
+   false,
+   false
+  ],
+  "seconds": 69.1
+ },
+ "totals": {
+  "before": {
+   "front_pass": 18,
+   "v34_pass": 16,
+   "sil_max": 0.4077367112242314,
+   "rib_mean": 0.2801090295175998,
+   "within1": 95.53571428571429,
+   "v34_mean": 0.5648590617405564
+  },
+  "after": {
+   "front_pass": 18,
+   "v34_pass": 19,
+   "sil_max": 0.41725355118489915,
+   "rib_mean": 0.2861834106050482,
+   "within1": 95.53571428571429,
+   "v34_mean": 0.34293308606519435
+  }
+ },
+ "segments": [
+  {
+   "id": "S01",
+   "before": {
+    "sil_max": 0.4077367112242314,
+    "sil_bias": 0.18317069984049086,
+    "rib_mean": 0.1275678869359796,
+    "within1": 100.0,
+    "v34_mean": 1.624768886691974,
+    "pass_front": true,
+    "pass_v34": false
+   },
+   "after": {
+    "sil_max": 0.4090257826099304,
+    "sil_bias": 0.18389212654684106,
+    "rib_mean": 0.12725361098684967,
+    "within1": 100.0,
+    "v34_mean": 0.5942235088569211,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "regressions": []
+  },
+  {
+   "id": "S02",
+   "before": {
+    "sil_max": 0.0846672447386112,
+    "sil_bias": 0.0395747957030556,
+    "rib_mean": 0.1485051739339948,
+    "within1": 100.0,
+    "v34_mean": 1.0203571263167168,
+    "pass_front": true,
+    "pass_v34": false
+   },
+   "after": {
+    "sil_max": 0.0844055973559108,
+    "sil_bias": 0.03738248113286473,
+    "rib_mean": 0.14701040635839355,
+    "within1": 100.0,
+    "v34_mean": 0.48695049038818805,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "regressions": []
+  },
+  {
+   "id": "S03",
+   "before": {
+    "sil_max": 0.13240987975105156,
+    "sil_bias": 0.09428410018858037,
+    "rib_mean": 0.12080069647063649,
+    "within1": 100.0,
+    "v34_mean": 1.036185561086873,
+    "pass_front": true,
+    "pass_v34": false
+   },
+   "after": {
+    "sil_max": 0.1212995008426958,
+    "sil_bias": 0.08623874022078129,
+    "rib_mean": 0.12092488742720793,
+    "within1": 100.0,
+    "v34_mean": 0.4605978100835825,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "regressions": []
+  },
+  {
+   "id": "S04",
+   "before": {
+    "sil_max": 0.10583314356384221,
+    "sil_bias": 0.009534842523561597,
+    "rib_mean": 0.18742863707291033,
+    "within1": 100.0,
+    "v34_mean": 0.49059812964031707,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "after": {
+    "sil_max": 0.09383812374598222,
+    "sil_bias": -0.00390935605598615,
+    "rib_mean": 0.193327284272593,
+    "within1": 100.0,
+    "v34_mean": 0.5328354247532329,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "regressions": []
+  },
+  {
+   "id": "S05",
+   "before": {
+    "sil_max": 0.20247350718948098,
+    "sil_bias": -0.12658564344900727,
+    "rib_mean": 0.235399499379982,
+    "within1": 100.0,
+    "v34_mean": 0.3068984623933399,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "after": {
+    "sil_max": 0.22543952213304408,
+    "sil_bias": -0.14847730560478697,
+    "rib_mean": 0.24160886993728461,
+    "within1": 100.0,
+    "v34_mean": 0.30175469861478066,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "regressions": []
+  },
+  {
+   "id": "S06",
+   "before": {
+    "sil_max": 0.15163324328699446,
+    "sil_bias": 0.071967036684259,
+    "rib_mean": 0.27505666312682336,
+    "within1": 100.0,
+    "v34_mean": 0.2609162897966779,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "after": {
+    "sil_max": 0.11889786062346275,
+    "sil_bias": 0.03915968278673564,
+    "rib_mean": 0.2803755216064207,
+    "within1": 100.0,
+    "v34_mean": 0.3943500539552911,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "regressions": [
+    "v34_mean 0.26->0.39"
+   ]
+  },
+  {
+   "id": "S07",
+   "before": {
+    "sil_max": 0.18592415884722868,
+    "sil_bias": -0.07638947570327885,
+    "rib_mean": 0.2731601643554703,
+    "within1": 91.66666666666666,
+    "v34_mean": 0.34710883427951955,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "after": {
+    "sil_max": 0.2383601288313031,
+    "sil_bias": -0.12437375523027133,
+    "rib_mean": 0.28051100490461195,
+    "within1": 91.66666666666666,
+    "v34_mean": 0.3825070245742962,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "regressions": []
+  },
+  {
+   "id": "S08",
+   "before": {
+    "sil_max": 0.18376444004780979,
+    "sil_bias": 0.07670821528124608,
+    "rib_mean": 0.3605426274442317,
+    "within1": 90.19607843137256,
+    "v34_mean": 0.25210036886146625,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "after": {
+    "sil_max": 0.14132790845116006,
+    "sil_bias": 0.014553554363157094,
+    "rib_mean": 0.37119780985057954,
+    "within1": 90.19607843137256,
+    "v34_mean": 0.2947731385372581,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "regressions": []
+  },
+  {
+   "id": "S09",
+   "before": {
+    "sil_max": 0.3378324972753717,
+    "sil_bias": -0.14167165982471566,
+    "rib_mean": 0.426183347536329,
+    "within1": 87.5,
+    "v34_mean": 0.2898972890432568,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "after": {
+    "sil_max": 0.41725355118489915,
+    "sil_bias": -0.21581802602835606,
+    "rib_mean": 0.4423500342196876,
+    "within1": 87.5,
+    "v34_mean": 0.1770380895408765,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "regressions": []
+  },
+  {
+   "id": "S10",
+   "before": {
+    "sil_max": 0.3378324972753717,
+    "sil_bias": -0.06793934273228527,
+    "rib_mean": 0.5182289658385973,
+    "within1": 77.77777777777779,
+    "v34_mean": 0.4009946000521357,
+    "pass_front": false,
+    "pass_v34": true
+   },
+   "after": {
+    "sil_max": 0.41725355118489915,
+    "sil_bias": -0.1501340202221348,
+    "rib_mean": 0.5317498119424683,
+    "within1": 77.77777777777779,
+    "v34_mean": 0.170266832084947,
+    "pass_front": false,
+    "pass_v34": true
+   },
+   "regressions": []
+  },
+  {
+   "id": "S11",
+   "before": {
+    "sil_max": 0.24186361025054737,
+    "sil_bias": -0.0802395839850786,
+    "rib_mean": 0.4929438684788159,
+    "within1": 87.5,
+    "v34_mean": 0.4906335399344563,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "after": {
+    "sil_max": 0.17878938431189795,
+    "sil_bias": -0.05077717806166633,
+    "rib_mean": 0.5161238884608913,
+    "within1": 87.5,
+    "v34_mean": 0.2445139131143147,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "regressions": []
+  },
+  {
+   "id": "S12",
+   "before": {
+    "sil_max": 0.22319504932839607,
+    "sil_bias": 0.13216047312020993,
+    "rib_mean": 0.46714344209432174,
+    "within1": 86.11111111111111,
+    "v34_mean": 0.37951960466606943,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "after": {
+    "sil_max": 0.2699022334654444,
+    "sil_bias": 0.18131043729352506,
+    "rib_mean": 0.4948788429172888,
+    "within1": 86.11111111111111,
+    "v34_mean": 0.2129948021832806,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "regressions": []
+  },
+  {
+   "id": "S13",
+   "before": {
+    "sil_max": 0.1778446568710308,
+    "sil_bias": -0.06118028967112046,
+    "rib_mean": 0.40516791604713837,
+    "within1": 88.57142857142857,
+    "v34_mean": 0.482502533652305,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "after": {
+    "sil_max": 0.15488573722961974,
+    "sil_bias": -0.019724099626263192,
+    "rib_mean": 0.42408601284558917,
+    "within1": 88.57142857142857,
+    "v34_mean": 0.26208824517692864,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "regressions": []
+  },
+  {
+   "id": "S14",
+   "before": {
+    "sil_max": 0.15700514076625893,
+    "sil_bias": 0.07629960418717019,
+    "rib_mean": 0.308205447114824,
+    "within1": 100.0,
+    "v34_mean": 0.34300850799871013,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "after": {
+    "sil_max": 0.1825567646554873,
+    "sil_bias": 0.10761310062121315,
+    "rib_mean": 0.2952089753304709,
+    "within1": 100.0,
+    "v34_mean": 0.36623853507752696,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "regressions": []
+  },
+  {
+   "id": "S15",
+   "before": {
+    "sil_max": 0.16069148959466872,
+    "sil_bias": -0.0513353367894289,
+    "rib_mean": 0.22930708945975434,
+    "within1": 100.0,
+    "v34_mean": 0.5074778642302373,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "after": {
+    "sil_max": 0.15187939245215887,
+    "sil_bias": -0.03057392101629959,
+    "rib_mean": 0.21399095278692543,
+    "within1": 100.0,
+    "v34_mean": 0.4043691146285213,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "regressions": []
+  },
+  {
+   "id": "S16",
+   "before": {
+    "sil_max": 0.10757055147321637,
+    "sil_bias": -0.014970797309988949,
+    "rib_mean": 0.26684265165748994,
+    "within1": 100.0,
+    "v34_mean": 0.47135762555490196,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "after": {
+    "sil_max": 0.0877211251979162,
+    "sil_bias": -0.0005610414832763023,
+    "rib_mean": 0.2549292200848903,
+    "within1": 100.0,
+    "v34_mean": 0.29378451479178846,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "regressions": []
+  },
+  {
+   "id": "S17",
+   "before": {
+    "sil_max": 0.1070673741764665,
+    "sil_bias": 0.06876075493727672,
+    "rib_mean": 0.25301064356322656,
+    "within1": 100.0,
+    "v34_mean": 0.16302000120593552,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "after": {
+    "sil_max": 0.11603898052986494,
+    "sil_bias": 0.0757888348821183,
+    "rib_mean": 0.242418527704532,
+    "within1": 100.0,
+    "v34_mean": 0.2516181672666995,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "regressions": []
+  },
+  {
+   "id": "S18",
+   "before": {
+    "sil_max": 0.22499067905187076,
+    "sil_bias": 0.1470851553187887,
+    "rib_mean": 0.25879428855942016,
+    "within1": 100.0,
+    "v34_mean": 0.27484521166569387,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "after": {
+    "sil_max": 0.2284403125631016,
+    "sil_bias": 0.1531041399362956,
+    "rib_mean": 0.2706706008318548,
+    "within1": 100.0,
+    "v34_mean": 0.11384978444781332,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "regressions": []
+  },
+  {
+   "id": "S19",
+   "before": {
+    "sil_max": 0.2401380765206227,
+    "sil_bias": 0.04941580591327269,
+    "rib_mean": 0.32707195951894563,
+    "within1": 100.0,
+    "v34_mean": 0.7364633482039099,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "after": {
+    "sil_max": 0.23990356404443247,
+    "sil_bias": 0.05110379192428835,
+    "rib_mean": 0.3566256161449271,
+    "within1": 100.0,
+    "v34_mean": 0.20200260019308844,
+    "pass_front": true,
+    "pass_v34": true
+   },
+   "regressions": []
+  }
+ ],
+ "regressions": [
+  "S06: v34_mean 0.26->0.39"
+ ],
+ "command": "cd work/probes/v34_rim && MAXNFEV=60 python run_cand.py joint-base",
+ "needs_model_change": false,
+ "fusion_recheck_needed": true
+}

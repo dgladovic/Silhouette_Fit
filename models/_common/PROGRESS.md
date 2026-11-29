@@ -121,3 +121,16 @@
 - M05 / judge/verify_e0.py: recomputation identical before and after v4. It does not match M05's saved metrics.json in
   S08 rib_mean, S09 rib_mean / within1 only — that is the 2026-11-29 trace cut (x0 = +40.6 above z = 68), not the kernel.
 - Affects: no existing model (none uses 'param'); no re-runs triggered. Used by M11.
+
+### 2026-11-30 — kernel v5: 3/4 camera calibration fixed (found by the M11 3/4 runner)
+- **Bug**: `score.fit_camera` used one fine finite-difference step (1e-4). The 3/4 residual is stair-stepped in the camera
+  (image rows are rounded), so the calibration stopped where it started. Every model's 3/4 score in v1–v4 was computed
+  with an under-fitted camera.
+- **Fix (v5)**: multi-start on azimuth (±1, ±2°) and image row (±2 px), each refined coarse-to-fine (diff_step 1e-2 → 1e-3 → 1e-4);
+  the best mean |residual| wins (~130 s per calibration). Shapes are untouched: the camera is still the only thing fitted to the 3/4 drawing.
+- Test: M11 with unchanged shape → 3/4 **16 → 19/19**, mean 0.565 → 0.334 mm, front 18/19 (camera az 59.99 → 60.95°, cy 535.6 → 533.5).
+  The candidate `work/candidates/20261130-0021_M11_v34_camera-given` (same camera) confirms it.
+- All 12 models re-run with `judge/run_round.py` (logs `work/round_v5/`), then verify + judge.
+
+### 2026-11-30 — v5 round results
+- All 12 re-run and verified (judge/verify_e0.py all confirmed). Ranking: M11 0.850 (18/19, 19/19), M12 0.820, M03 0.804, M01 0.705 …

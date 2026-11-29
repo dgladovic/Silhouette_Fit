@@ -20,7 +20,7 @@ import targets as T
 import geometry as G
 import score as SC
 
-KERNEL_VERSION = 4
+KERNEL_VERSION = 5
 # v4: placement 'param' (teeth/ribs at uniform curve parameter u of the section; Shape.uth). Nothing else changed.
 # v3: every model gets a free global orientation offset (deg) appended by the kernel (load_model)
 ORIENT = os.environ.get('STUDY_NO_ORIENT') != '1'

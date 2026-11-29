@@ -119,14 +119,27 @@ def v34_residual(P3, cam):
     return np.r_[rl, rr], np.r_[e['L'][1], e['R'][1]]
 
 
+CAM_STAGES = (1e-2, 1e-3, 1e-4)          # kernel v5: coarse-to-fine (the residual is stair-stepped: rows are rounded)
+CAM_STARTS = [(0, 0), (1, 0), (-1, 0), (2, 0), (-2, 0), (0, 2), (0, -2), (1, -2), (-1, 2)]   # (d azimuth deg, d cy px)
+
+
 def fit_camera(P3, cam0=None):
+    """3/4 camera calibration (shape fixed). v5: multi-start on azimuth / image row + coarse-to-fine steps;
+    the best start by mean |residual| wins. v1-v4 used one fine step (1e-4) and stopped where it started."""
     cam0 = list(cam0 or T.view34()['camera'])
     mir = cam0[6]
-    lb = [-np.inf] * 5 + [0.0]; ub = [np.inf] * 5 + [0.01]
-    x0 = np.clip(cam0[:6], np.array(lb) + 1e-9, np.array(ub) - 1e-9)
-    r = least_squares(lambda c: v34_residual(P3, list(c) + [mir])[0], x0, bounds=(lb, ub),
-                      x_scale=[1, 1, 0.01, 1, 1, 1e-4], diff_step=1e-4, max_nfev=200)
-    return list(map(float, r.x)) + [mir]
+    lb = np.array([-np.inf] * 5 + [0.0]); ub = np.array([np.inf] * 5 + [0.01])
+    f = lambda c: v34_residual(P3, list(c) + [mir])[0]
+    best = None
+    for daz, dcy in CAM_STARTS:
+        x = np.clip(np.array(cam0[:6], float) + np.array([daz, 0, 0, 0, dcy, 0]), lb + 1e-9, ub - 1e-9)
+        for ds in CAM_STAGES:
+            r = least_squares(f, x, bounds=(lb, ub), x_scale=[1, 1, 0.01, 1, 1, 1e-4], diff_step=ds, max_nfev=100)
+            x = r.x
+        m = float(np.abs(f(x)).mean())
+        if best is None or m < best[0]:
+            best = (m, x)
+    return list(map(float, best[1])) + [mir]
 
 
 # ------------------------------------------------------------------------------------------------ evaluate

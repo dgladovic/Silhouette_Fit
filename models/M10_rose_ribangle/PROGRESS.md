@@ -182,3 +182,75 @@
 ### 2026-11-23 23:14 — final round (kernel v3) — results recorded (kernel v3)
 - rank 8/10, score 0.453; front 5/19, 3/4 10/19, ribs 0.66 mm, cost 159.8 (best start pool:M01_E0)
 - orientation offset -0.77°; MODEL.md: 'Final round — kernel v3' section appended; verified by judge/verify_e0.py
+
+### 2026-11-30 00:44 — E0 fit (kernel v5)
+- start (as built): front 0/19, 3/4 9/19, ribs 1.24 mm
+- result (as built): front 5/19, 3/4 8/19, outline max 2.48, ribs 0.62 mm / 81 %, 3/4 mean 0.84
+- exact curves: front 6/19, 3/4 7/19
+- 47 params, 1120.7 s, nfev 25, cap hit [False, False, False], constraints OK
+- multi-start (cost per start): own start (P0) 154.9, pool:M01_E0 154.5, pool:M05_E0 154.5, pool:M02_X1c 153.8, pool:M01_E0v2 154.7, pool:M02_E0v2 156.9, pool:M03_E0v2 153.9, pool:M04_E0v2 154.3, pool:M05_E0v2 156.2, pool:M06_E0v2 167.7, pool:M07_E0v2 158.8, pool:M08_E0v2 158.8, pool:M09_E0v2 156.1, pool:M10_E0v2 157.0 -> best: pool:M02_X1c
+- Fusion script: models\M10_rose_ribangle\fusion\M10\M10.py
+- command: python models/M10_rose_ribangle/E0_fit/run.py
+
+### 2026-11-30 00:44 — E1 triangle count (kernel v5)
+- N=12: front 5/19, 3/4 4/19, outline max 1.93, ribs 0.62 mm (81 %), 3/4 mean 0.95; Δ outline bias mean -0.32 (range -0.72..-0.06), Δ rib mean +0.00 mm
+- N=16: front 5/19, 3/4 7/19, outline max 2.16, ribs 0.62 mm (81 %), 3/4 mean 0.90; Δ outline bias mean -0.18 (range -0.35..+0.03), Δ rib mean +0.00 mm
+- N=22 (own): front 5/19, 3/4 8/19, outline max 2.48, ribs 0.62 mm (81 %), 3/4 mean 0.84; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- N=30: front 4/19, 3/4 8/19, outline max 2.65, ribs 0.62 mm (81 %), 3/4 mean 0.90; Δ outline bias mean +0.12 (range +0.05..+0.24), Δ rib mean +0.00 mm
+- N=45: front 4/19, 3/4 11/19, outline max 2.76, ribs 0.62 mm (81 %), 3/4 mean 0.87; Δ outline bias mean +0.19 (range +0.09..+0.31), Δ rib mean +0.00 mm
+- command: python models/M10_rose_ribangle/E1_tri_count/run.py
+
+### 2026-11-30 00:44 — E2 triangle width (fill) x placement (kernel v5)
+- arc f=0.5: front 4/19, 3/4 8/19, outline max 2.62, ribs 0.62 mm (81 %), 3/4 mean 0.87; Δ outline bias mean +0.13 (range +0.07..+0.18), Δ rib mean +0.00 mm
+- arc f=0.7: front 4/19, 3/4 8/19, outline max 2.58, ribs 0.62 mm (81 %), 3/4 mean 0.86; Δ outline bias mean +0.09 (range +0.05..+0.12), Δ rib mean +0.00 mm
+- arc f=0.85: front 5/19, 3/4 8/19, outline max 2.54, ribs 0.62 mm (81 %), 3/4 mean 0.86; Δ outline bias mean +0.05 (range +0.03..+0.07), Δ rib mean +0.00 mm
+- arc f=1.0 (own): front 5/19, 3/4 8/19, outline max 2.48, ribs 0.62 mm (81 %), 3/4 mean 0.84; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- angle_half f=0.5: front 4/19, 3/4 10/19, outline max 2.83, ribs 0.66 mm (79 %), 3/4 mean 0.84; Δ outline bias mean +0.15 (range -0.01..+0.40), Δ rib mean +0.03 mm
+- angle_half f=0.7: front 4/19, 3/4 10/19, outline max 2.83, ribs 0.66 mm (79 %), 3/4 mean 0.85; Δ outline bias mean +0.11 (range -0.02..+0.40), Δ rib mean +0.03 mm
+- angle_half f=0.85: front 4/19, 3/4 9/19, outline max 2.83, ribs 0.66 mm (79 %), 3/4 mean 0.84; Δ outline bias mean +0.08 (range -0.05..+0.40), Δ rib mean +0.03 mm
+- angle_half f=1.0: front 4/19, 3/4 9/19, outline max 2.83, ribs 0.66 mm (79 %), 3/4 mean 0.85; Δ outline bias mean +0.04 (range -0.10..+0.40), Δ rib mean +0.03 mm
+- command: python models/M10_rose_ribangle/E2_tri_width/run.py
+
+### 2026-11-30 00:44 — E3 triangle height (kernel v5)
+- H=1.5: front 0/19, 3/4 3/19, outline max 2.24, ribs 0.62 mm (81 %), 3/4 mean 1.65; Δ outline bias mean -1.50 (range -1.50..-1.49), Δ rib mean +0.00 mm
+- H=2.0: front 0/19, 3/4 3/19, outline max 1.74, ribs 0.62 mm (81 %), 3/4 mean 1.29; Δ outline bias mean -1.00 (range -1.00..-0.99), Δ rib mean +0.00 mm
+- H=3.0 (own): front 5/19, 3/4 8/19, outline max 2.48, ribs 0.62 mm (81 %), 3/4 mean 0.84; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- H=4.0: front 0/19, 3/4 5/19, outline max 3.48, ribs 0.62 mm (81 %), 3/4 mean 1.20; Δ outline bias mean +1.00 (range +0.99..+1.00), Δ rib mean +0.00 mm
+- H=5.0: front 0/19, 3/4 0/19, outline max 4.47, ribs 0.62 mm (81 %), 3/4 mean 2.12; Δ outline bias mean +2.00 (range +1.99..+2.00), Δ rib mean +0.00 mm
+- command: python models/M10_rose_ribangle/E3_tri_height/run.py
+
+### 2026-11-30 00:44 — E4 twist (a: scale whole curve, b: 1-knot bumps) (kernel v5)
+- twist x0.94: front 2/19, 3/4 1/19, outline max 2.72, ribs 2.14 mm (40 %), 3/4 mean 1.42; Δ outline bias mean -0.28 (range -2.30..+2.03), Δ rib mean +1.92 mm
+- twist x0.97: front 3/19, 3/4 8/19, outline max 2.48, ribs 1.21 mm (53 %), 3/4 mean 0.92; Δ outline bias mean -0.13 (range -1.14..+1.03), Δ rib mean +0.75 mm
+- twist x1.0: front 5/19, 3/4 8/19, outline max 2.48, ribs 0.62 mm (81 %), 3/4 mean 0.84; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- twist x1.03: front 3/19, 3/4 4/19, outline max 2.49, ribs 1.10 mm (61 %), 3/4 mean 1.24; Δ outline bias mean +0.12 (range -0.98..+1.11), Δ rib mean +0.63 mm
+- twist x1.06: front 2/19, 3/4 4/19, outline max 2.62, ribs 1.95 mm (47 %), 3/4 mean 1.59; Δ outline bias mean +0.23 (range -1.65..+2.19), Δ rib mean +1.66 mm
+- 1-knot bumps: mean locality share 0.79 (1.0 = the whole change stays in the 2 segments at the knot), median achieved bump 0.68 of 1 °
+- command: python models/M10_rose_ribangle/E4_twist/run.py
+
+### 2026-11-30 00:44 — E5 radius (a: offset whole curve, b: 1-knot bumps) (kernel v5)
+- r0 -2 mm: front 0/19, 3/4 1/19, outline max 2.35, ribs 1.24 mm (57 %), 3/4 mean 1.96; Δ outline bias mean -1.89 (range -1.99..-1.64), Δ rib mean +0.77 mm
+- r0 -1 mm: front 0/19, 3/4 3/19, outline max 1.55, ribs 0.84 mm (70 %), 3/4 mean 1.26; Δ outline bias mean -0.95 (range -1.00..-0.82), Δ rib mean +0.27 mm
+- r0 +0 mm: front 5/19, 3/4 8/19, outline max 2.48, ribs 0.62 mm (81 %), 3/4 mean 0.84; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- r0 +1 mm: front 0/19, 3/4 9/19, outline max 3.48, ribs 0.71 mm (71 %), 3/4 mean 1.19; Δ outline bias mean +0.95 (range +0.82..+1.00), Δ rib mean +0.11 mm
+- r0 +2 mm: front 0/19, 3/4 0/19, outline max 4.48, ribs 1.03 mm (63 %), 3/4 mean 1.86; Δ outline bias mean +1.89 (range +1.64..+1.99), Δ rib mean +0.49 mm
+- 1-knot bumps: mean locality share 0.96 (1.0 = the whole change stays in the 2 segments at the knot), median achieved bump 0.89 of 1 mm
+- command: python models/M10_rose_ribangle/E5_radius/run.py
+
+### 2026-11-30 00:44 — E6 sections (count x placement) (kernel v5)
+- uniform_z n=8: loft deviation from exact max 0.88 / mean 0.161 mm; front 4/19, 3/4 7/19
+- uniform_z n=11: loft deviation from exact max 0.95 / mean 0.120 mm; front 5/19, 3/4 9/19
+- uniform_z n=15: loft deviation from exact max 0.76 / mean 0.090 mm; front 6/19, 3/4 7/19
+- uniform_z n=20: loft deviation from exact max 0.72 / mean 0.051 mm; front 5/19, 3/4 8/19
+- uniform_z n=30: loft deviation from exact max 0.35 / mean 0.029 mm; front 6/19, 3/4 8/19
+- uniform_z n=39: loft deviation from exact max 0.08 / mean 0.009 mm; front 5/19, 3/4 8/19
+- adaptive n=8: loft deviation from exact max 0.92 / mean 0.163 mm; front 4/19, 3/4 10/19
+- adaptive n=11: loft deviation from exact max 0.78 / mean 0.119 mm; front 6/19, 3/4 9/19
+- adaptive n=15: loft deviation from exact max 0.56 / mean 0.102 mm; front 6/19, 3/4 7/19
+- adaptive n=20: loft deviation from exact max 0.44 / mean 0.052 mm; front 6/19, 3/4 8/19
+- adaptive n=30: loft deviation from exact max 0.14 / mean 0.014 mm; front 6/19, 3/4 9/19
+- adaptive n=39: loft deviation from exact max 0.06 / mean 0.005 mm; front 6/19, 3/4 8/19
+- knots10 n=20: loft deviation from exact max 0.72 / mean 0.051 mm; front 5/19, 3/4 8/19
+- own sections: {'mode': 'knots10'}
+- loft simulator accuracy vs Fusion (Gate B): ±0.5 mm below 15 sections, ≤0.13 mm at 15+
+- command: python models/M10_rose_ribangle/E6_sections/run.py

@@ -1,8 +1,8 @@
 # M11_rhino_nurbs — progress
 
 ## Status  (overwrite this block only)
-- State: ACTIVE model, final (2026-11-29)
-- Best E0 (as built): front 18/19 (S10 = drawing limit at the fold), 3/4 16/19 (S01-S03 rim), 24 params, Fusion-verified
+- State: ACTIVE model, final (kernel v5)
+- Best E0 (as built): front 18/19, 3/4 19/19, 24 params, judge 0.850 (rank 1 of 12), Fusion-verified
 - Next: none planned
 
 ## Log  (append only, newest at the bottom)
@@ -151,3 +151,82 @@
 - candidate (a) (waist v/s knots, verified ACCEPT, work/verify/20261129-2355_M11_S10_a_waist-vs) passes S10 only at exactly 80 % (36/45; one checkpoint moved 1.19 -> 0.96 mm)
 - S10 failures = two neighbouring drawn ribs beside the crossing fold, off in opposite directions (x0 +0.1: +1.6 mm, x0 +20.0: -1.2..-1.4 mm); recorded as drawing limit
 - picture: work/probes/s10_view/S10_before_after.png; M11 stays as is: front 18/19, 3/4 16/19
+
+### 2026-11-30 00:47 — E0 fit (kernel v5)
+- start (as built): front 6/19, 3/4 19/19, ribs 0.56 mm
+- result (as built): front 18/19, 3/4 19/19, outline max 0.41, ribs 0.28 mm / 96 %, 3/4 mean 0.33
+- exact curves: front 18/19, 3/4 19/19
+- 24 params, 1315.4 s, nfev 15, cap hit [False, False, False], constraints OK
+- multi-start (cost per start): own start (P0) 38.0, pool:M01_E0 45.6, pool:M05_E0 35.9, pool:M02_X1c 52.7, pool:M01_E0v2 46.5, pool:M02_E0v2 39.9, pool:M03_E0v2 44.6, pool:M04_E0v2 38.3, pool:M05_E0v2 37.7, pool:M06_E0v2 36.4, pool:M07_E0v2 36.5, pool:M08_E0v2 37.3, pool:M09_E0v2 39.5, pool:M10_E0v2 36.4 -> best: pool:M05_E0
+- Fusion script: models\M11_rhino_nurbs\fusion\M11\M11.py
+- command: python models/M11_rhino_nurbs/E0_fit/run.py
+
+### 2026-11-30 00:47 — E1 triangle count (kernel v5)
+- N=12: front 7/19, 3/4 11/19, outline max 1.56, ribs 0.28 mm (96 %), 3/4 mean 0.79; Δ outline bias mean -0.51 (range -1.29..+0.00), Δ rib mean +0.00 mm
+- N=16: front 11/19, 3/4 17/19, outline max 0.92, ribs 0.28 mm (96 %), 3/4 mean 0.52; Δ outline bias mean -0.22 (range -0.58..+0.00), Δ rib mean +0.00 mm
+- N=22: front 18/19, 3/4 19/19, outline max 0.41, ribs 0.28 mm (96 %), 3/4 mean 0.36; Δ outline bias mean -0.02 (range -0.09..+0.02), Δ rib mean +0.00 mm
+- N=23 (own): front 18/19, 3/4 19/19, outline max 0.41, ribs 0.28 mm (96 %), 3/4 mean 0.33; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- N=30: front 18/19, 3/4 18/19, outline max 0.41, ribs 0.28 mm (96 %), 3/4 mean 0.38; Δ outline bias mean +0.09 (range +0.00..+0.22), Δ rib mean +0.00 mm
+- N=45: front 16/19, 3/4 18/19, outline max 0.41, ribs 0.28 mm (96 %), 3/4 mean 0.35; Δ outline bias mean +0.16 (range +0.00..+0.30), Δ rib mean +0.00 mm
+- command: python models/M11_rhino_nurbs/E1_tri_count/run.py
+
+### 2026-11-30 00:47 — E2 triangle width (fill) x placement (kernel v5)
+- arc f=0.5: front 18/19, 3/4 18/19, outline max 0.40, ribs 0.31 mm (95 %), 3/4 mean 0.41; Δ outline bias mean +0.13 (range -0.12..+0.29), Δ rib mean +0.05 mm
+- arc f=0.7: front 18/19, 3/4 18/19, outline max 0.35, ribs 0.31 mm (95 %), 3/4 mean 0.40; Δ outline bias mean +0.09 (range -0.15..+0.24), Δ rib mean +0.05 mm
+- arc f=0.85: front 18/19, 3/4 19/19, outline max 0.34, ribs 0.31 mm (95 %), 3/4 mean 0.39; Δ outline bias mean +0.05 (range -0.17..+0.18), Δ rib mean +0.05 mm
+- arc f=1.0: front 18/19, 3/4 19/19, outline max 0.36, ribs 0.31 mm (95 %), 3/4 mean 0.40; Δ outline bias mean +0.01 (range -0.21..+0.12), Δ rib mean +0.05 mm
+- angle_half f=0.5: front 15/19, 3/4 19/19, outline max 0.44, ribs 0.34 mm (94 %), 3/4 mean 0.40; Δ outline bias mean +0.12 (range +0.00..+0.25), Δ rib mean +0.10 mm
+- angle_half f=0.7: front 17/19, 3/4 19/19, outline max 0.41, ribs 0.34 mm (94 %), 3/4 mean 0.40; Δ outline bias mean +0.08 (range +0.00..+0.18), Δ rib mean +0.10 mm
+- angle_half f=0.85: front 17/19, 3/4 19/19, outline max 0.41, ribs 0.34 mm (94 %), 3/4 mean 0.40; Δ outline bias mean +0.05 (range -0.04..+0.13), Δ rib mean +0.10 mm
+- angle_half f=1.0: front 17/19, 3/4 19/19, outline max 0.42, ribs 0.34 mm (94 %), 3/4 mean 0.40; Δ outline bias mean +0.00 (range -0.12..+0.08), Δ rib mean +0.10 mm
+- command: python models/M11_rhino_nurbs/E2_tri_width/run.py
+
+### 2026-11-30 00:47 — E3 triangle height (kernel v5)
+- H=1.5: front 0/19, 3/4 16/19, outline max 0.83, ribs 0.28 mm (96 %), 3/4 mean 0.58; Δ outline bias mean -0.50 (range -0.50..-0.50), Δ rib mean +0.00 mm
+- H=2.0 (own): front 18/19, 3/4 19/19, outline max 0.41, ribs 0.28 mm (96 %), 3/4 mean 0.33; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- H=3.0: front 0/19, 3/4 1/19, outline max 1.41, ribs 0.28 mm (96 %), 3/4 mean 1.03; Δ outline bias mean +1.00 (range +0.99..+1.00), Δ rib mean +0.00 mm
+- H=4.0: front 0/19, 3/4 0/19, outline max 2.41, ribs 0.28 mm (96 %), 3/4 mean 2.03; Δ outline bias mean +2.00 (range +1.99..+2.00), Δ rib mean +0.00 mm
+- H=5.0: front 0/19, 3/4 0/19, outline max 3.41, ribs 0.28 mm (96 %), 3/4 mean 3.06; Δ outline bias mean +2.99 (range +2.98..+3.00), Δ rib mean +0.00 mm
+- command: python models/M11_rhino_nurbs/E3_tri_height/run.py
+
+### 2026-11-30 00:47 — E4 twist (a: scale whole curve, b: 1-knot bumps) (kernel v5)
+- twist x0.94: front 4/19, 3/4 10/19, outline max 2.73, ribs 2.02 mm (40 %), 3/4 mean 1.16; Δ outline bias mean -0.25 (range -2.35..+1.93), Δ rib mean +2.19 mm
+- twist x0.97: front 6/19, 3/4 12/19, outline max 1.45, ribs 1.04 mm (54 %), 3/4 mean 0.68; Δ outline bias mean -0.12 (range -1.14..+0.97), Δ rib mean +0.97 mm
+- twist x1.0: front 18/19, 3/4 19/19, outline max 0.41, ribs 0.28 mm (96 %), 3/4 mean 0.33; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- twist x1.03: front 6/19, 3/4 13/19, outline max 1.26, ribs 0.98 mm (58 %), 3/4 mean 0.72; Δ outline bias mean +0.11 (range -0.99..+1.06), Δ rib mean +0.89 mm
+- twist x1.06: front 4/19, 3/4 10/19, outline max 2.34, ribs 1.92 mm (43 %), 3/4 mean 1.25; Δ outline bias mean +0.22 (range -1.70..+2.08), Δ rib mean +2.06 mm
+- 1-knot bumps: mean locality share 0.42 (1.0 = the whole change stays in the 2 segments at the knot), median achieved bump 0.31 of 1 °
+- command: python models/M11_rhino_nurbs/E4_twist/run.py
+
+### 2026-11-30 00:47 — E5 radius (a: offset whole curve, b: 1-knot bumps) (kernel v5)
+- r0 -2 mm: front 0/19, 3/4 0/19, outline max 2.24, ribs 1.05 mm (54 %), 3/4 mean 1.93; Δ outline bias mean -1.90 (range -2.00..-1.66), Δ rib mean +0.97 mm
+- r0 -1 mm: front 0/19, 3/4 3/19, outline max 1.24, ribs 0.62 mm (78 %), 3/4 mean 1.00; Δ outline bias mean -0.95 (range -1.00..-0.83), Δ rib mean +0.43 mm
+- r0 +0 mm: front 18/19, 3/4 19/19, outline max 0.41, ribs 0.28 mm (96 %), 3/4 mean 0.33; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- r0 +1 mm: front 0/19, 3/4 6/19, outline max 1.41, ribs 0.53 mm (87 %), 3/4 mean 0.93; Δ outline bias mean +0.95 (range +0.83..+1.00), Δ rib mean +0.32 mm
+- r0 +2 mm: front 0/19, 3/4 0/19, outline max 2.41, ribs 0.99 mm (57 %), 3/4 mean 1.83; Δ outline bias mean +1.90 (range +1.66..+2.00), Δ rib mean +0.89 mm
+- 1-knot bumps: mean locality share 0.42 (1.0 = the whole change stays in the 2 segments at the knot), median achieved bump 0.31 of 1 mm
+- command: python models/M11_rhino_nurbs/E5_radius/run.py
+
+### 2026-11-30 00:47 — E6 sections (count x placement) (kernel v5)
+- uniform_z n=8: loft deviation from exact max 0.22 / mean 0.062 mm; front 18/19, 3/4 19/19
+- uniform_z n=11: loft deviation from exact max 0.05 / mean 0.012 mm; front 18/19, 3/4 19/19
+- uniform_z n=15: loft deviation from exact max 0.01 / mean 0.002 mm; front 18/19, 3/4 19/19
+- uniform_z n=20: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 19/19
+- uniform_z n=30: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 19/19
+- uniform_z n=39: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 19/19
+- adaptive n=8: loft deviation from exact max 0.17 / mean 0.050 mm; front 18/19, 3/4 19/19
+- adaptive n=11: loft deviation from exact max 0.12 / mean 0.017 mm; front 18/19, 3/4 19/19
+- adaptive n=15: loft deviation from exact max 0.04 / mean 0.004 mm; front 18/19, 3/4 19/19
+- adaptive n=20: loft deviation from exact max 0.01 / mean 0.001 mm; front 18/19, 3/4 19/19
+- adaptive n=30: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 19/19
+- adaptive n=39: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 19/19
+- bezier_t n=8: loft deviation from exact max 0.23 / mean 0.062 mm; front 18/19, 3/4 19/19
+- bezier_t n=11: loft deviation from exact max 0.08 / mean 0.016 mm; front 18/19, 3/4 19/19
+- bezier_t n=15: loft deviation from exact max 0.02 / mean 0.003 mm; front 18/19, 3/4 19/19
+- bezier_t n=20: loft deviation from exact max 0.01 / mean 0.001 mm; front 18/19, 3/4 19/19
+- bezier_t n=30: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 19/19
+- bezier_t n=39: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 19/19
+- knots10 n=20: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 19/19
+- own sections: {'mode': 'bezier_t', 'count': 30}
+- loft simulator accuracy vs Fusion (Gate B): ±0.5 mm below 15 sections, ≤0.13 mm at 15+
+- command: python models/M11_rhino_nurbs/E6_sections/run.py

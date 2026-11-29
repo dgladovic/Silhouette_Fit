@@ -1,23 +1,23 @@
 # M11 — E6 sections (count x placement)
 
-- uniform_z n=8: loft deviation from exact max 0.22 / mean 0.062 mm; front 18/19, 3/4 15/19
-- uniform_z n=11: loft deviation from exact max 0.05 / mean 0.012 mm; front 18/19, 3/4 15/19
-- uniform_z n=15: loft deviation from exact max 0.01 / mean 0.002 mm; front 18/19, 3/4 16/19
-- uniform_z n=20: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 16/19
-- uniform_z n=30: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 16/19
-- uniform_z n=39: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 16/19
-- adaptive n=8: loft deviation from exact max 0.17 / mean 0.050 mm; front 18/19, 3/4 15/19
-- adaptive n=11: loft deviation from exact max 0.12 / mean 0.017 mm; front 18/19, 3/4 15/19
-- adaptive n=15: loft deviation from exact max 0.04 / mean 0.004 mm; front 18/19, 3/4 15/19
-- adaptive n=20: loft deviation from exact max 0.01 / mean 0.001 mm; front 18/19, 3/4 16/19
-- adaptive n=30: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 16/19
-- adaptive n=39: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 16/19
-- bezier_t n=8: loft deviation from exact max 0.23 / mean 0.062 mm; front 18/19, 3/4 15/19
-- bezier_t n=11: loft deviation from exact max 0.08 / mean 0.016 mm; front 18/19, 3/4 15/19
-- bezier_t n=15: loft deviation from exact max 0.02 / mean 0.003 mm; front 18/19, 3/4 15/19
-- bezier_t n=20: loft deviation from exact max 0.01 / mean 0.001 mm; front 18/19, 3/4 16/19
-- bezier_t n=30: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 16/19
-- bezier_t n=39: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 16/19
-- knots10 n=20: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 16/19
+- uniform_z n=8: loft deviation from exact max 0.22 / mean 0.062 mm; front 18/19, 3/4 19/19
+- uniform_z n=11: loft deviation from exact max 0.05 / mean 0.012 mm; front 18/19, 3/4 19/19
+- uniform_z n=15: loft deviation from exact max 0.01 / mean 0.002 mm; front 18/19, 3/4 19/19
+- uniform_z n=20: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 19/19
+- uniform_z n=30: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 19/19
+- uniform_z n=39: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 19/19
+- adaptive n=8: loft deviation from exact max 0.17 / mean 0.050 mm; front 18/19, 3/4 19/19
+- adaptive n=11: loft deviation from exact max 0.12 / mean 0.017 mm; front 18/19, 3/4 19/19
+- adaptive n=15: loft deviation from exact max 0.04 / mean 0.004 mm; front 18/19, 3/4 19/19
+- adaptive n=20: loft deviation from exact max 0.01 / mean 0.001 mm; front 18/19, 3/4 19/19
+- adaptive n=30: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 19/19
+- adaptive n=39: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 19/19
+- bezier_t n=8: loft deviation from exact max 0.23 / mean 0.062 mm; front 18/19, 3/4 19/19
+- bezier_t n=11: loft deviation from exact max 0.08 / mean 0.016 mm; front 18/19, 3/4 19/19
+- bezier_t n=15: loft deviation from exact max 0.02 / mean 0.003 mm; front 18/19, 3/4 19/19
+- bezier_t n=20: loft deviation from exact max 0.01 / mean 0.001 mm; front 18/19, 3/4 19/19
+- bezier_t n=30: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 19/19
+- bezier_t n=39: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 19/19
+- knots10 n=20: loft deviation from exact max 0.00 / mean 0.000 mm; front 18/19, 3/4 19/19
 - own sections: {'mode': 'bezier_t', 'count': 30}
 - loft simulator accuracy vs Fusion (Gate B): ±0.5 mm below 15 sections, ≤0.13 mm at 15+

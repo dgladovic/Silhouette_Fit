@@ -187,3 +187,81 @@
 ### 2026-11-23 23:14 — final round (kernel v3) — results recorded (kernel v3)
 - rank 10/10, score 0.353; front 1/19, 3/4 7/19, ribs 0.97 mm, cost 262.1 (best start pool:M01_E0v2)
 - orientation offset -1.28°; MODEL.md: 'Final round — kernel v3' section appended; verified by judge/verify_e0.py
+
+### 2026-11-30 00:40 — E0 fit (kernel v5)
+- start (as built): front 1/19, 3/4 10/19, ribs 1.41 mm
+- result (as built): front 1/19, 3/4 9/19, outline max 1.03, ribs 0.94 mm / 63 %, 3/4 mean 0.81
+- exact curves: front 1/19, 3/4 11/19
+- 19 params, 926.7 s, nfev 22, cap hit [False, False, False], constraints OK
+- multi-start (cost per start): own start (P0) 258.6, pool:M01_E0 254.1, pool:M05_E0 259.2, pool:M02_X1c 263.4, pool:M01_E0v2 254.9, pool:M02_E0v2 284.2, pool:M03_E0v2 262.9, pool:M04_E0v2 259.7, pool:M05_E0v2 260.0, pool:M06_E0v2 256.1, pool:M07_E0v2 254.9, pool:M08_E0v2 253.2, pool:M09_E0v2 257.9, pool:M10_E0v2 253.5 -> best: pool:M08_E0v2
+- Fusion script: models\M09_rose_logistic\fusion\M09\M09.py
+- command: python models/M09_rose_logistic/E0_fit/run.py
+
+### 2026-11-30 00:40 — E1 triangle count (kernel v5)
+- N=12: front 2/19, 3/4 8/19, outline max 1.44, ribs 0.94 mm (63 %), 3/4 mean 0.95; Δ outline bias mean -0.32 (range -0.72..-0.06), Δ rib mean +0.00 mm
+- N=16: front 2/19, 3/4 9/19, outline max 1.12, ribs 0.94 mm (63 %), 3/4 mean 0.88; Δ outline bias mean -0.18 (range -0.36..+0.03), Δ rib mean +0.00 mm
+- N=22 (own): front 1/19, 3/4 9/19, outline max 1.03, ribs 0.94 mm (63 %), 3/4 mean 0.81; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- N=30: front 1/19, 3/4 9/19, outline max 1.19, ribs 0.94 mm (63 %), 3/4 mean 0.87; Δ outline bias mean +0.12 (range +0.05..+0.25), Δ rib mean +0.00 mm
+- N=45: front 1/19, 3/4 11/19, outline max 1.29, ribs 0.94 mm (63 %), 3/4 mean 0.82; Δ outline bias mean +0.20 (range +0.10..+0.31), Δ rib mean +0.00 mm
+- command: python models/M09_rose_logistic/E1_tri_count/run.py
+
+### 2026-11-30 00:40 — E2 triangle width (fill) x placement (kernel v5)
+- arc f=0.5: front 1/19, 3/4 10/19, outline max 1.17, ribs 0.94 mm (63 %), 3/4 mean 0.82; Δ outline bias mean +0.14 (range +0.08..+0.18), Δ rib mean +0.00 mm
+- arc f=0.7: front 1/19, 3/4 9/19, outline max 1.12, ribs 0.94 mm (63 %), 3/4 mean 0.82; Δ outline bias mean +0.09 (range +0.05..+0.12), Δ rib mean +0.00 mm
+- arc f=0.85: front 1/19, 3/4 9/19, outline max 1.08, ribs 0.94 mm (63 %), 3/4 mean 0.81; Δ outline bias mean +0.05 (range +0.03..+0.07), Δ rib mean +0.00 mm
+- arc f=1.0 (own): front 1/19, 3/4 9/19, outline max 1.03, ribs 0.94 mm (63 %), 3/4 mean 0.81; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- angle_half f=0.5: front 1/19, 3/4 10/19, outline max 1.35, ribs 0.94 mm (63 %), 3/4 mean 0.84; Δ outline bias mean +0.15 (range -0.02..+0.37), Δ rib mean +0.00 mm
+- angle_half f=0.7: front 1/19, 3/4 10/19, outline max 1.35, ribs 0.94 mm (63 %), 3/4 mean 0.85; Δ outline bias mean +0.11 (range -0.05..+0.37), Δ rib mean +0.00 mm
+- angle_half f=0.85: front 1/19, 3/4 10/19, outline max 1.35, ribs 0.94 mm (63 %), 3/4 mean 0.85; Δ outline bias mean +0.07 (range -0.10..+0.37), Δ rib mean +0.00 mm
+- angle_half f=1.0: front 1/19, 3/4 10/19, outline max 1.35, ribs 0.94 mm (63 %), 3/4 mean 0.86; Δ outline bias mean +0.03 (range -0.16..+0.37), Δ rib mean +0.00 mm
+- command: python models/M09_rose_logistic/E2_tri_width/run.py
+
+### 2026-11-30 00:41 — E3 triangle height (kernel v5)
+- H=1.5: front 0/19, 3/4 2/19, outline max 2.53, ribs 0.94 mm (63 %), 3/4 mean 1.73; Δ outline bias mean -1.50 (range -1.50..-1.49), Δ rib mean +0.00 mm
+- H=2.0: front 0/19, 3/4 4/19, outline max 2.03, ribs 0.94 mm (63 %), 3/4 mean 1.31; Δ outline bias mean -1.00 (range -1.00..-0.99), Δ rib mean +0.00 mm
+- H=3.0 (own): front 1/19, 3/4 9/19, outline max 1.03, ribs 0.94 mm (63 %), 3/4 mean 0.81; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- H=4.0: front 0/19, 3/4 6/19, outline max 2.03, ribs 0.94 mm (63 %), 3/4 mean 1.19; Δ outline bias mean +1.00 (range +0.99..+1.00), Δ rib mean +0.00 mm
+- H=5.0: front 0/19, 3/4 0/19, outline max 3.02, ribs 0.94 mm (63 %), 3/4 mean 2.06; Δ outline bias mean +2.00 (range +1.99..+2.00), Δ rib mean +0.00 mm
+- command: python models/M09_rose_logistic/E3_tri_height/run.py
+
+### 2026-11-30 00:41 — E4 twist (a: scale whole curve, b: 1-knot bumps) (kernel v5)
+- twist x0.94: front 2/19, 3/4 3/19, outline max 2.92, ribs 2.28 mm (36 %), 3/4 mean 1.33; Δ outline bias mean -0.30 (range -2.50..+2.10), Δ rib mean +1.77 mm
+- twist x0.97: front 1/19, 3/4 9/19, outline max 1.66, ribs 1.44 mm (41 %), 3/4 mean 0.84; Δ outline bias mean -0.14 (range -1.24..+1.06), Δ rib mean +0.67 mm
+- twist x1.0: front 1/19, 3/4 9/19, outline max 1.03, ribs 0.94 mm (63 %), 3/4 mean 0.81; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- twist x1.03: front 1/19, 3/4 5/19, outline max 1.87, ribs 1.36 mm (46 %), 3/4 mean 1.18; Δ outline bias mean +0.13 (range -0.99..+1.18), Δ rib mean +0.54 mm
+- twist x1.06: front 0/19, 3/4 6/19, outline max 2.72, ribs 2.15 mm (35 %), 3/4 mean 1.63; Δ outline bias mean +0.26 (range -1.64..+2.28), Δ rib mean +1.52 mm
+- 1-knot bumps: mean locality share 0.27 (1.0 = the whole change stays in the 2 segments at the knot), median achieved bump 0.18 of 1 °
+- command: python models/M09_rose_logistic/E4_twist/run.py
+
+### 2026-11-30 00:41 — E5 radius (a: offset whole curve, b: 1-knot bumps) (kernel v5)
+- r0 -2 mm: front 0/19, 3/4 2/19, outline max 2.61, ribs 1.45 mm (45 %), 3/4 mean 1.91; Δ outline bias mean -1.89 (range -1.99..-1.63), Δ rib mean +0.69 mm
+- r0 -1 mm: front 0/19, 3/4 4/19, outline max 1.82, ribs 1.12 mm (56 %), 3/4 mean 1.22; Δ outline bias mean -0.95 (range -1.00..-0.81), Δ rib mean +0.25 mm
+- r0 +0 mm: front 1/19, 3/4 9/19, outline max 1.03, ribs 0.94 mm (63 %), 3/4 mean 0.81; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- r0 +1 mm: front 0/19, 3/4 6/19, outline max 2.03, ribs 1.01 mm (57 %), 3/4 mean 1.14; Δ outline bias mean +0.95 (range +0.81..+1.00), Δ rib mean +0.07 mm
+- r0 +2 mm: front 0/19, 3/4 0/19, outline max 3.02, ribs 1.27 mm (47 %), 3/4 mean 1.86; Δ outline bias mean +1.89 (range +1.63..+1.99), Δ rib mean +0.40 mm
+- 1-knot bumps: mean locality share 0.57 (1.0 = the whole change stays in the 2 segments at the knot), median achieved bump 0.52 of 1 mm
+- command: python models/M09_rose_logistic/E5_radius/run.py
+
+### 2026-11-30 00:41 — E6 sections (count x placement) (kernel v5)
+- uniform_z n=8: loft deviation from exact max 0.71 / mean 0.115 mm; front 1/19, 3/4 10/19
+- uniform_z n=11: loft deviation from exact max 0.08 / mean 0.011 mm; front 1/19, 3/4 9/19
+- uniform_z n=15: loft deviation from exact max 0.08 / mean 0.008 mm; front 1/19, 3/4 9/19
+- uniform_z n=20: loft deviation from exact max 0.02 / mean 0.001 mm; front 1/19, 3/4 9/19
+- uniform_z n=30: loft deviation from exact max 0.01 / mean 0.000 mm; front 1/19, 3/4 9/19
+- uniform_z n=39: loft deviation from exact max 0.00 / mean 0.000 mm; front 1/19, 3/4 9/19
+- adaptive n=8: loft deviation from exact max 0.33 / mean 0.079 mm; front 1/19, 3/4 8/19
+- adaptive n=11: loft deviation from exact max 0.21 / mean 0.050 mm; front 1/19, 3/4 9/19
+- adaptive n=15: loft deviation from exact max 0.04 / mean 0.005 mm; front 1/19, 3/4 9/19
+- adaptive n=20: loft deviation from exact max 0.02 / mean 0.002 mm; front 1/19, 3/4 9/19
+- adaptive n=30: loft deviation from exact max 0.01 / mean 0.000 mm; front 1/19, 3/4 9/19
+- adaptive n=39: loft deviation from exact max 0.00 / mean 0.000 mm; front 1/19, 3/4 9/19
+- bezier_t n=8: loft deviation from exact max 1.17 / mean 0.272 mm; front 2/19, 3/4 4/19
+- bezier_t n=11: loft deviation from exact max 0.21 / mean 0.043 mm; front 1/19, 3/4 9/19
+- bezier_t n=15: loft deviation from exact max 0.18 / mean 0.025 mm; front 1/19, 3/4 9/19
+- bezier_t n=20: loft deviation from exact max 0.08 / mean 0.009 mm; front 1/19, 3/4 9/19
+- bezier_t n=30: loft deviation from exact max 0.02 / mean 0.001 mm; front 1/19, 3/4 9/19
+- bezier_t n=39: loft deviation from exact max 0.01 / mean 0.000 mm; front 1/19, 3/4 9/19
+- knots10 n=20: loft deviation from exact max 0.02 / mean 0.001 mm; front 1/19, 3/4 9/19
+- own sections: {'mode': 'uniform_z', 'count': 15}
+- loft simulator accuracy vs Fusion (Gate B): ±0.5 mm below 15 sections, ≤0.13 mm at 15+
+- command: python models/M09_rose_logistic/E6_sections/run.py

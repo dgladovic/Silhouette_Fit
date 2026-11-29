@@ -147,3 +147,82 @@
 - note: param count 25 incl. orient (M11 24 incl. orient); the task assumed equal counts
 - note (M11 docs, not edited): M11 MODEL.md says its base sits 0.015 below the custom spline at 28.5 deg; recomputed it is above (0.7607 vs 0.7452); below only at the valley (0.671 vs 0.681)
 - MODEL.md conclusions written
+
+### 2026-11-30 00:42 — E0 fit (kernel v5)
+- start (as built): front 3/19, 3/4 19/19, ribs 0.67 mm
+- result (as built): front 19/19, 3/4 16/19, outline max 0.36, ribs 0.23 mm / 97 %, 3/4 mean 0.52
+- exact curves: front 19/19, 3/4 16/19
+- 25 params, 1042.7 s, nfev 16, cap hit [False, False, False], constraints OK
+- multi-start (cost per start): own start (P0) 26.8, pool:M01_E0 28.1, pool:M05_E0 26.6, pool:M02_X1c 36.7, pool:M01_E0v2 27.9, pool:M02_E0v2 35.5, pool:M03_E0v2 30.5, pool:M04_E0v2 28.2, pool:M05_E0v2 26.9, pool:M06_E0v2 28.0, pool:M07_E0v2 28.1, pool:M08_E0v2 26.7, pool:M09_E0v2 28.6, pool:M10_E0v2 26.8 -> best: pool:M05_E0
+- Fusion script: models\M12_spline_fitted\fusion\M12\M12.py
+- command: python models/M12_spline_fitted/E0_fit/run.py
+
+### 2026-11-30 00:42 — E1 triangle count (kernel v5)
+- N=12: front 5/19, 3/4 9/19, outline max 1.49, ribs 0.23 mm (97 %), 3/4 mean 0.88; Δ outline bias mean -0.61 (range -1.48..+0.00), Δ rib mean +0.00 mm
+- N=16: front 14/19, 3/4 12/19, outline max 0.93, ribs 0.23 mm (97 %), 3/4 mean 0.69; Δ outline bias mean -0.25 (range -0.61..+0.00), Δ rib mean +0.00 mm
+- N=22: front 19/19, 3/4 15/19, outline max 0.35, ribs 0.23 mm (97 %), 3/4 mean 0.53; Δ outline bias mean -0.02 (range -0.13..+0.04), Δ rib mean +0.00 mm
+- N=23 (own): front 19/19, 3/4 16/19, outline max 0.36, ribs 0.23 mm (97 %), 3/4 mean 0.52; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- N=30: front 17/19, 3/4 15/19, outline max 0.50, ribs 0.23 mm (97 %), 3/4 mean 0.53; Δ outline bias mean +0.10 (range +0.00..+0.24), Δ rib mean +0.00 mm
+- N=45: front 13/19, 3/4 14/19, outline max 0.58, ribs 0.23 mm (97 %), 3/4 mean 0.54; Δ outline bias mean +0.18 (range +0.00..+0.42), Δ rib mean +0.00 mm
+- command: python models/M12_spline_fitted/E1_tri_count/run.py
+
+### 2026-11-30 00:42 — E2 triangle width (fill) x placement (kernel v5)
+- arc f=0.5: front 14/19, 3/4 14/19, outline max 0.55, ribs 0.23 mm (97 %), 3/4 mean 0.62; Δ outline bias mean +0.15 (range -0.05..+0.38), Δ rib mean -0.00 mm
+- arc f=0.7: front 14/19, 3/4 14/19, outline max 0.49, ribs 0.23 mm (97 %), 3/4 mean 0.61; Δ outline bias mean +0.11 (range -0.07..+0.32), Δ rib mean -0.00 mm
+- arc f=0.85: front 18/19, 3/4 14/19, outline max 0.43, ribs 0.23 mm (97 %), 3/4 mean 0.60; Δ outline bias mean +0.07 (range -0.08..+0.26), Δ rib mean -0.00 mm
+- arc f=1.0: front 19/19, 3/4 15/19, outline max 0.36, ribs 0.23 mm (97 %), 3/4 mean 0.60; Δ outline bias mean +0.03 (range -0.11..+0.19), Δ rib mean -0.00 mm
+- angle_half f=0.5: front 14/19, 3/4 13/19, outline max 0.58, ribs 0.23 mm (97 %), 3/4 mean 0.54; Δ outline bias mean +0.14 (range +0.00..+0.25), Δ rib mean +0.00 mm
+- angle_half f=0.7: front 17/19, 3/4 14/19, outline max 0.51, ribs 0.23 mm (97 %), 3/4 mean 0.53; Δ outline bias mean +0.09 (range +0.00..+0.17), Δ rib mean +0.00 mm
+- angle_half f=0.85: front 18/19, 3/4 16/19, outline max 0.44, ribs 0.23 mm (97 %), 3/4 mean 0.53; Δ outline bias mean +0.05 (range +0.00..+0.09), Δ rib mean +0.00 mm
+- angle_half f=1.0 (own): front 19/19, 3/4 16/19, outline max 0.36, ribs 0.23 mm (97 %), 3/4 mean 0.52; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- command: python models/M12_spline_fitted/E2_tri_width/run.py
+
+### 2026-11-30 00:42 — E3 triangle height (kernel v5)
+- H=1.5: front 1/19, 3/4 10/19, outline max 0.79, ribs 0.23 mm (97 %), 3/4 mean 0.74; Δ outline bias mean -0.50 (range -0.50..-0.50), Δ rib mean +0.00 mm
+- H=2.0 (own): front 19/19, 3/4 16/19, outline max 0.36, ribs 0.23 mm (97 %), 3/4 mean 0.52; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- H=3.0: front 0/19, 3/4 8/19, outline max 1.36, ribs 0.23 mm (97 %), 3/4 mean 1.07; Δ outline bias mean +1.00 (range +0.99..+1.00), Δ rib mean +0.00 mm
+- H=4.0: front 0/19, 3/4 0/19, outline max 2.36, ribs 0.23 mm (97 %), 3/4 mean 2.08; Δ outline bias mean +2.00 (range +1.98..+2.00), Δ rib mean +0.00 mm
+- H=5.0: front 0/19, 3/4 0/19, outline max 3.36, ribs 0.23 mm (97 %), 3/4 mean 3.21; Δ outline bias mean +2.99 (range +2.98..+3.00), Δ rib mean +0.00 mm
+- command: python models/M12_spline_fitted/E3_tri_height/run.py
+
+### 2026-11-30 00:43 — E4 twist (a: scale whole curve, b: 1-knot bumps) (kernel v5)
+- twist x0.94: front 4/19, 3/4 7/19, outline max 2.69, ribs 2.04 mm (40 %), 3/4 mean 1.30; Δ outline bias mean -0.24 (range -2.44..+1.90), Δ rib mean +2.29 mm
+- twist x0.97: front 6/19, 3/4 10/19, outline max 1.53, ribs 1.05 mm (54 %), 3/4 mean 0.87; Δ outline bias mean -0.11 (range -1.18..+0.97), Δ rib mean +1.06 mm
+- twist x1.0: front 19/19, 3/4 16/19, outline max 0.36, ribs 0.23 mm (97 %), 3/4 mean 0.52; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- twist x1.03: front 6/19, 3/4 9/19, outline max 1.38, ribs 0.96 mm (59 %), 3/4 mean 0.83; Δ outline bias mean +0.11 (range -1.01..+1.11), Δ rib mean +0.94 mm
+- twist x1.06: front 4/19, 3/4 6/19, outline max 2.38, ribs 1.90 mm (43 %), 3/4 mean 1.29; Δ outline bias mean +0.21 (range -1.76..+2.14), Δ rib mean +2.10 mm
+- 1-knot bumps: mean locality share 0.42 (1.0 = the whole change stays in the 2 segments at the knot), median achieved bump 0.31 of 1 °
+- command: python models/M12_spline_fitted/E4_twist/run.py
+
+### 2026-11-30 00:43 — E5 radius (a: offset whole curve, b: 1-knot bumps) (kernel v5)
+- r0 -2 mm: front 0/19, 3/4 0/19, outline max 2.22, ribs 1.07 mm (53 %), 3/4 mean 1.94; Δ outline bias mean -1.91 (range -2.00..-1.67), Δ rib mean +1.06 mm
+- r0 -1 mm: front 0/19, 3/4 6/19, outline max 1.22, ribs 0.60 mm (82 %), 3/4 mean 1.08; Δ outline bias mean -0.96 (range -1.00..-0.84), Δ rib mean +0.48 mm
+- r0 +0 mm: front 19/19, 3/4 16/19, outline max 0.36, ribs 0.23 mm (97 %), 3/4 mean 0.52; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- r0 +1 mm: front 0/19, 3/4 10/19, outline max 1.30, ribs 0.50 mm (85 %), 3/4 mean 0.97; Δ outline bias mean +0.96 (range +0.84..+1.00), Δ rib mean +0.35 mm
+- r0 +2 mm: front 0/19, 3/4 0/19, outline max 2.24, ribs 0.95 mm (58 %), 3/4 mean 1.85; Δ outline bias mean +1.91 (range +1.67..+2.00), Δ rib mean +0.92 mm
+- 1-knot bumps: mean locality share 0.42 (1.0 = the whole change stays in the 2 segments at the knot), median achieved bump 0.31 of 1 mm
+- command: python models/M12_spline_fitted/E5_radius/run.py
+
+### 2026-11-30 00:43 — E6 sections (count x placement) (kernel v5)
+- uniform_z n=8: loft deviation from exact max 0.36 / mean 0.075 mm; front 18/19, 3/4 17/19
+- uniform_z n=11: loft deviation from exact max 0.10 / mean 0.015 mm; front 19/19, 3/4 17/19
+- uniform_z n=15: loft deviation from exact max 0.02 / mean 0.003 mm; front 19/19, 3/4 17/19
+- uniform_z n=20: loft deviation from exact max 0.01 / mean 0.001 mm; front 19/19, 3/4 16/19
+- uniform_z n=30: loft deviation from exact max 0.00 / mean 0.000 mm; front 19/19, 3/4 16/19
+- uniform_z n=39: loft deviation from exact max 0.00 / mean 0.000 mm; front 19/19, 3/4 16/19
+- adaptive n=8: loft deviation from exact max 0.24 / mean 0.053 mm; front 19/19, 3/4 17/19
+- adaptive n=11: loft deviation from exact max 0.10 / mean 0.016 mm; front 19/19, 3/4 17/19
+- adaptive n=15: loft deviation from exact max 0.03 / mean 0.003 mm; front 19/19, 3/4 17/19
+- adaptive n=20: loft deviation from exact max 0.01 / mean 0.001 mm; front 19/19, 3/4 16/19
+- adaptive n=30: loft deviation from exact max 0.00 / mean 0.000 mm; front 19/19, 3/4 16/19
+- adaptive n=39: loft deviation from exact max 0.00 / mean 0.000 mm; front 19/19, 3/4 16/19
+- bezier_t n=8: loft deviation from exact max 0.32 / mean 0.061 mm; front 19/19, 3/4 17/19
+- bezier_t n=11: loft deviation from exact max 0.09 / mean 0.019 mm; front 19/19, 3/4 17/19
+- bezier_t n=15: loft deviation from exact max 0.03 / mean 0.004 mm; front 19/19, 3/4 17/19
+- bezier_t n=20: loft deviation from exact max 0.01 / mean 0.001 mm; front 19/19, 3/4 16/19
+- bezier_t n=30: loft deviation from exact max 0.00 / mean 0.000 mm; front 19/19, 3/4 16/19
+- bezier_t n=39: loft deviation from exact max 0.00 / mean 0.000 mm; front 19/19, 3/4 16/19
+- knots10 n=20: loft deviation from exact max 0.01 / mean 0.001 mm; front 19/19, 3/4 16/19
+- own sections: {'mode': 'bezier_t', 'count': 30}
+- loft simulator accuracy vs Fusion (Gate B): ±0.5 mm below 15 sections, ≤0.13 mm at 15+
+- command: python models/M12_spline_fitted/E6_sections/run.py

@@ -281,3 +281,76 @@
 ### 2026-11-23 23:14 — final round (kernel v3) — results recorded (kernel v3)
 - rank 5/10, score 0.592; front 10/19, 3/4 13/19, ribs 0.44 mm, cost 90.7 (best start pool:M03_E0v2)
 - orientation offset -1.55°; MODEL.md: 'Final round — kernel v3' section appended; verified by judge/verify_e0.py
+
+### 2026-11-30 00:39 — E0 fit (kernel v5)
+- start (as built): front 2/19, 3/4 19/19, ribs 1.62 mm
+- result (as built): front 11/19, 3/4 15/19, outline max 2.09, ribs 0.41 mm / 93 %, 3/4 mean 0.52
+- exact curves: front 13/19, 3/4 16/19
+- 22 params, 869.8 s, nfev 15, cap hit [False, False, False], constraints OK
+- multi-start (cost per start): own start (P0) 86.0, pool:M01_E0 85.8, pool:M05_E0 85.9, pool:M02_X1c 85.9, pool:M01_E0v2 85.8, pool:M02_E0v2 85.9, pool:M03_E0v2 85.7, pool:M04_E0v2 85.8, pool:M05_E0v2 85.9, pool:M06_E0v2 85.9, pool:M07_E0v2 85.9, pool:M08_E0v2 86.1, pool:M09_E0v2 86.2, pool:M10_E0v2 85.9 -> best: pool:M03_E0v2
+- Fusion script: models\M04_spline_keyframes\fusion\M04\M04.py
+- command: python models/M04_spline_keyframes/E0_fit/run.py
+
+### 2026-11-30 00:39 — E1 triangle count (kernel v5)
+- N=12: front 2/19, 3/4 5/19, outline max 2.09, ribs 0.41 mm (93 %), 3/4 mean 0.97; Δ outline bias mean -0.46 (range -1.22..+0.00), Δ rib mean +0.00 mm
+- N=16: front 7/19, 3/4 10/19, outline max 2.09, ribs 0.41 mm (93 %), 3/4 mean 0.75; Δ outline bias mean -0.18 (range -0.52..+0.00), Δ rib mean +0.00 mm
+- N=22 (own): front 11/19, 3/4 15/19, outline max 2.09, ribs 0.41 mm (93 %), 3/4 mean 0.52; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- N=30: front 11/19, 3/4 16/19, outline max 2.09, ribs 0.41 mm (93 %), 3/4 mean 0.53; Δ outline bias mean +0.10 (range +0.00..+0.22), Δ rib mean +0.00 mm
+- N=45: front 10/19, 3/4 17/19, outline max 2.09, ribs 0.41 mm (93 %), 3/4 mean 0.53; Δ outline bias mean +0.17 (range +0.00..+0.32), Δ rib mean +0.00 mm
+- command: python models/M04_spline_keyframes/E1_tri_count/run.py
+
+### 2026-11-30 00:40 — E2 triangle width (fill) x placement (kernel v5)
+- arc f=0.5: front 10/19, 3/4 15/19, outline max 2.02, ribs 0.41 mm (93 %), 3/4 mean 0.58; Δ outline bias mean +0.12 (range -0.15..+0.32), Δ rib mean +0.00 mm
+- arc f=0.7: front 12/19, 3/4 15/19, outline max 1.99, ribs 0.41 mm (93 %), 3/4 mean 0.58; Δ outline bias mean +0.08 (range -0.19..+0.27), Δ rib mean +0.00 mm
+- arc f=0.85: front 12/19, 3/4 15/19, outline max 1.95, ribs 0.41 mm (93 %), 3/4 mean 0.59; Δ outline bias mean +0.04 (range -0.22..+0.22), Δ rib mean +0.00 mm
+- arc f=1.0: front 13/19, 3/4 15/19, outline max 1.92, ribs 0.41 mm (93 %), 3/4 mean 0.59; Δ outline bias mean -0.00 (range -0.27..+0.16), Δ rib mean +0.00 mm
+- angle_half f=0.5: front 11/19, 3/4 16/19, outline max 2.09, ribs 0.41 mm (93 %), 3/4 mean 0.51; Δ outline bias mean +0.12 (range +0.00..+0.21), Δ rib mean +0.00 mm
+- angle_half f=0.7: front 11/19, 3/4 15/19, outline max 2.09, ribs 0.41 mm (93 %), 3/4 mean 0.51; Δ outline bias mean +0.08 (range +0.00..+0.14), Δ rib mean +0.00 mm
+- angle_half f=0.85: front 11/19, 3/4 15/19, outline max 2.09, ribs 0.41 mm (93 %), 3/4 mean 0.52; Δ outline bias mean +0.04 (range +0.00..+0.08), Δ rib mean +0.00 mm
+- angle_half f=1.0 (own): front 11/19, 3/4 15/19, outline max 2.09, ribs 0.41 mm (93 %), 3/4 mean 0.52; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- command: python models/M04_spline_keyframes/E2_tri_width/run.py
+
+### 2026-11-30 00:40 — E3 triangle height (kernel v5)
+- H=1.5: front 2/19, 3/4 3/19, outline max 1.70, ribs 0.41 mm (93 %), 3/4 mean 1.11; Δ outline bias mean -0.90 (range -0.90..-0.90), Δ rib mean +0.00 mm
+- H=2.0: front 5/19, 3/4 12/19, outline max 1.69, ribs 0.41 mm (93 %), 3/4 mean 0.73; Δ outline bias mean -0.40 (range -0.40..-0.40), Δ rib mean +0.00 mm
+- H=2.4 (own): front 11/19, 3/4 15/19, outline max 2.09, ribs 0.41 mm (93 %), 3/4 mean 0.52; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- H=3.0: front 1/19, 3/4 15/19, outline max 2.69, ribs 0.41 mm (93 %), 3/4 mean 0.71; Δ outline bias mean +0.60 (range +0.60..+0.60), Δ rib mean +0.00 mm
+- H=4.0: front 0/19, 3/4 1/19, outline max 3.69, ribs 0.41 mm (93 %), 3/4 mean 1.59; Δ outline bias mean +1.60 (range +1.59..+1.60), Δ rib mean +0.00 mm
+- H=5.0: front 0/19, 3/4 0/19, outline max 4.69, ribs 0.41 mm (93 %), 3/4 mean 2.62; Δ outline bias mean +2.60 (range +2.59..+2.60), Δ rib mean +0.00 mm
+- command: python models/M04_spline_keyframes/E3_tri_height/run.py
+
+### 2026-11-30 00:40 — E4 twist (a: scale whole curve, b: 1-knot bumps) (kernel v5)
+- twist x0.94: front 1/19, 3/4 5/19, outline max 3.18, ribs 2.03 mm (41 %), 3/4 mean 1.29; Δ outline bias mean -0.27 (range -2.36..+1.89), Δ rib mean +2.05 mm
+- twist x0.97: front 3/19, 3/4 8/19, outline max 2.09, ribs 1.07 mm (53 %), 3/4 mean 0.82; Δ outline bias mean -0.13 (range -1.14..+0.95), Δ rib mean +0.84 mm
+- twist x1.0: front 11/19, 3/4 15/19, outline max 2.09, ribs 0.41 mm (93 %), 3/4 mean 0.52; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- twist x1.03: front 2/19, 3/4 9/19, outline max 2.09, ribs 1.07 mm (59 %), 3/4 mean 0.92; Δ outline bias mean +0.12 (range -0.97..+1.07), Δ rib mean +0.85 mm
+- twist x1.06: front 1/19, 3/4 6/19, outline max 2.09, ribs 1.98 mm (45 %), 3/4 mean 1.43; Δ outline bias mean +0.23 (range -1.79..+2.08), Δ rib mean +1.98 mm
+- 1-knot bumps: mean locality share 0.63 (1.0 = the whole change stays in the 2 segments at the knot), median achieved bump 0.49 of 1 °
+- command: python models/M04_spline_keyframes/E4_twist/run.py
+
+### 2026-11-30 00:40 — E5 radius (a: offset whole curve, b: 1-knot bumps) (kernel v5)
+- r0 -2 mm: front 0/19, 3/4 0/19, outline max 2.43, ribs 1.11 mm (56 %), 3/4 mean 2.00; Δ outline bias mean -1.90 (range -2.00..-1.65), Δ rib mean +0.88 mm
+- r0 -1 mm: front 1/19, 3/4 3/19, outline max 1.62, ribs 0.68 mm (74 %), 3/4 mean 1.14; Δ outline bias mean -0.95 (range -1.00..-0.83), Δ rib mean +0.33 mm
+- r0 +0 mm: front 11/19, 3/4 15/19, outline max 2.09, ribs 0.41 mm (93 %), 3/4 mean 0.52; Δ outline bias mean +0.00 (range +0.00..+0.00), Δ rib mean +0.00 mm
+- r0 +1 mm: front 0/19, 3/4 8/19, outline max 3.09, ribs 0.68 mm (73 %), 3/4 mean 0.92; Δ outline bias mean +0.95 (range +0.83..+1.00), Δ rib mean +0.34 mm
+- r0 +2 mm: front 0/19, 3/4 0/19, outline max 4.09, ribs 1.13 mm (57 %), 3/4 mean 1.78; Δ outline bias mean +1.90 (range +1.65..+2.00), Δ rib mean +0.92 mm
+- 1-knot bumps: mean locality share 0.63 (1.0 = the whole change stays in the 2 segments at the knot), median achieved bump 0.49 of 1 mm
+- command: python models/M04_spline_keyframes/E5_radius/run.py
+
+### 2026-11-30 00:40 — E6 sections (count x placement) (kernel v5)
+- uniform_z n=8: loft deviation from exact max 1.68 / mean 0.194 mm; front 11/19, 3/4 15/19
+- uniform_z n=11: loft deviation from exact max 1.83 / mean 0.184 mm; front 11/19, 3/4 15/19
+- uniform_z n=15: loft deviation from exact max 1.10 / mean 0.133 mm; front 13/19, 3/4 15/19
+- uniform_z n=20: loft deviation from exact max 0.26 / mean 0.045 mm; front 13/19, 3/4 16/19
+- uniform_z n=30: loft deviation from exact max 0.09 / mean 0.009 mm; front 13/19, 3/4 15/19
+- uniform_z n=39: loft deviation from exact max 0.05 / mean 0.003 mm; front 13/19, 3/4 15/19
+- adaptive n=8: loft deviation from exact max 1.75 / mean 0.206 mm; front 11/19, 3/4 15/19
+- adaptive n=11: loft deviation from exact max 1.48 / mean 0.174 mm; front 14/19, 3/4 14/19
+- adaptive n=15: loft deviation from exact max 0.51 / mean 0.096 mm; front 11/19, 3/4 16/19
+- adaptive n=20: loft deviation from exact max 0.05 / mean 0.011 mm; front 13/19, 3/4 15/19
+- adaptive n=30: loft deviation from exact max 0.06 / mean 0.007 mm; front 13/19, 3/4 15/19
+- adaptive n=39: loft deviation from exact max 0.05 / mean 0.003 mm; front 13/19, 3/4 15/19
+- knots10 n=20: loft deviation from exact max 0.26 / mean 0.045 mm; front 13/19, 3/4 16/19
+- own sections: {'mode': 'list', 'z': [0.0, 19.0, 38.0, 57.0, 76.0, 95.0, 114.0, 133.0, 152.0, 171.0, 190.0]}
+- loft simulator accuracy vs Fusion (Gate B): ±0.5 mm below 15 sections, ≤0.13 mm at 15+
+- command: python models/M04_spline_keyframes/E6_sections/run.py

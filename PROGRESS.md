@@ -173,3 +173,6 @@ User switched from M03 to M11 (`ACTIVE_MODEL.json`, CLAUDE.md rule 3). Next: seg
 
 ## 2026-11-29 — M11 final
 User kept M11 as is (front 18/19, 3/4 16/19). S10 recorded as the drawing's limit beside the crossing fold (two neighbouring ribs off in opposite directions, see work/probes/s10_view/). The S10 candidate (verified) was not applied.
+
+## 2026-11-30 — kernel v5 (3/4 camera fix): all 12 models re-run
+The 3/4 camera calibration had been stopping early in every model. Fixed (multi-start, coarse-to-fine), all models re-run and verified. **M11: front 18/19, 3/4 19/19, judge 0.850 (rank 1)**; M12 0.820, M03 0.804. Results: judge/RESULTS.md, judge/results.html.
