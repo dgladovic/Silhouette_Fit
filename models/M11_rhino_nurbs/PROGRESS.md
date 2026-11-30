@@ -1,9 +1,9 @@
 # M11_rhino_nurbs — progress
 
 ## Status  (overwrite this block only)
-- State: ACTIVE model, final (kernel v5)
-- Best E0 (as built): front 18/19, 3/4 19/19, 24 params, judge 0.850 (rank 1 of 12), Fusion-verified
-- Next: none planned
+- State: reference (active 2026-11-29 to 2026-12-01)
+- Best E0 (as built): front 18/19, 3/4 19/19, rib lines 34.8 %
+- Next: none
 
 ## Log  (append only, newest at the bottom)
 
@@ -230,3 +230,6 @@
 - own sections: {'mode': 'bezier_t', 'count': 30}
 - loft simulator accuracy vs Fusion (Gate B): ±0.5 mm below 15 sections, ≤0.13 mm at 15+
 - command: python models/M11_rhino_nurbs/E6_sections/run.py
+
+### 2026-11-30 23:36 — no longer active (kernel v6)
+- replaced by M14 (M11 + rib layout) on 2026-12-01; M11 stays as reference

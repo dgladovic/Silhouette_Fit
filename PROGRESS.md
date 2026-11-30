@@ -191,3 +191,6 @@ The 3/4 camera calibration had been stopping early in every model. Fixed (multi-
 - Decision: the **front drawing is the reference** for rib placement; 3/4 becomes a check.
 - Step 4B (twist + base) was still running at the end of the session → `work/probes/lines/step4_result.json`.
 - Tomorrow: read 4B, then the front-reference fit (docs/06_LINE_FIT.md "Next").
+
+## 2026-12-01 — M14 is the active model
+User switched from M11 to M14 (M11 shape + 23 arc ribs with a spacing profile, no drift). Front 18/19, 3/4 19/19, traced ribs 0.31 mm, front rib lines 49.6 % within 0.3 mm (M11 34.8 %), Fusion F4-1 within 0.012 mm. H(z) tested and not adopted. Next: waist "drift and come back" spots.

@@ -1,10 +1,10 @@
 {
- "active": "M11",
- "folder": "models/M11_rhino_nurbs",
- "params": "models/M11_rhino_nurbs/E0_fit/params.json",
- "fusion_script": "models/M11_rhino_nurbs/fusion/M11/M11.py",
- "kernel": 4,
- "since": "2026-11-29",
- "why": "best judge score (0.802: front 18/19, held-out 3/4 16/19, ribs 0.28 mm); Fusion build F3-1 matches the kernel within 0.011 mm; M12 control showed a fully free spline overfits the front (3/4 10/19)",
- "previous": "M03 (models/M03_spline_bez2d), backup work/history/2026-11-29_ACTIVE_MODEL_M03.json"
+ "active": "M14",
+ "folder": "models/M14_rhino_ribspacing",
+ "params": "models/M14_rhino_ribspacing/E0_fit/params.json",
+ "fusion_script": "models/M14_rhino_ribspacing/fusion/M14/M14.py",
+ "kernel": 6,
+ "since": "2026-12-01",
+ "why": "M11 shape + rib layout from the line fit (23 arc ribs, spacing profile, no drift): front 18/19, 3/4 19/19, traced ribs 0.31 mm, outline max 0.32 mm, front rib lines 49.6 % within 0.3 mm (M11 34.8 %); Fusion build F4-1 within 0.012 mm",
+ "previous": "M11 (models/M11_rhino_nurbs), backup work/history/2026-12-01_ACTIVE_MODEL_M11.json"
 }

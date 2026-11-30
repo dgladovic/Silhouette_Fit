@@ -1,0 +1,10 @@
+{
+ "active": "M11",
+ "folder": "models/M11_rhino_nurbs",
+ "params": "models/M11_rhino_nurbs/E0_fit/params.json",
+ "fusion_script": "models/M11_rhino_nurbs/fusion/M11/M11.py",
+ "kernel": 4,
+ "since": "2026-11-29",
+ "why": "best judge score (0.802: front 18/19, held-out 3/4 16/19, ribs 0.28 mm); Fusion build F3-1 matches the kernel within 0.011 mm; M12 control showed a fully free spline overfits the front (3/4 10/19)",
+ "previous": "M03 (models/M03_spline_bez2d), backup work/history/2026-11-29_ACTIVE_MODEL_M03.json"
+}

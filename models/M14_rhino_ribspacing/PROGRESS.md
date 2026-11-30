@@ -1,9 +1,9 @@
 # M14_rhino_ribspacing — progress
 
 ## Status  (overwrite this block only)
-- State: candidate, Fusion-verified (F4-1)
-- Best E0 (as built): front 18/19, 3/4 19/19, rib lines 49.6 % (51.8 % zone mean with H(z), not applied)
-- Next: user: make M14 active? adopt H(z)?
+- State: ACTIVE model (since 2026-12-01)
+- Best E0 (as built): front 18/19, 3/4 19/19, traced ribs 0.31 mm, rib lines 49.6 %, Fusion-verified (F4-1)
+- Next: waist drift-and-return spots: local twist / lobe-shape corrections guarded by the traced ribs
 
 ## Log  (append only, newest at the bottom)
 
@@ -23,3 +23,6 @@
 
 ### 2026-11-30 23:35 — decision: variable rib height H(z) not adopted (user) (kernel v6)
 - gain +1.9 points (9-zone mean 49.9 -> 51.8 %) judged not worth 4 extra parameters and another Fusion build; constant H 2.032 mm stays
+
+### 2026-11-30 23:36 — made the ACTIVE model (user decision 2026-12-01) (kernel v6)
+- ACTIVE_MODEL.json points here; M11 entry backed up in work/history/2026-12-01_ACTIVE_MODEL_M11.json

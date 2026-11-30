@@ -16,12 +16,12 @@ Every model folder: `MODEL.md` (definition, hypothesis, conclusions), `PROGRESS.
 | M08 | `M08_superformula_knots` | superformula n1(z), n2(z) + 10 mm knots radius + 10 mm knots twist | **11** (0.439) | 6/19 · 8/19 | kernel v5 |
 | M09 | `M09_rose_logistic` | rose (constant k) + 2D Bezier radius + logistic twist | **12** (0.384) | 1/19 · 9/19 | kernel v5 |
 | M10 | `M10_rose_ribangle` | rose k(z) + 10 mm knots radius + 10 mm knots rib lean angle (twist = integral tan(alpha)/r0) | **10** (0.438) | 5/19 · 8/19 | kernel v5 |
-| M11 | `M11_rhino_nurbs` | Rhino/GH-style 16-pt NURBS section (fitted v, s) + M03 radius/twist, ribs at uniform u (kernel v4) | **1** (0.850) | 18/19 · 19/19 | kernel v5 · ACTIVE |
+| M11 | `M11_rhino_nurbs` | Rhino/GH-style 16-pt NURBS section (fitted v, s) + M03 radius/twist, ribs at uniform u (kernel v4) | **1** (0.850) | 18/19 · 19/19 | kernel v5 · active until 2026-12-01 |
 
 | M12 | `M12_spline_fitted` | M03 with the custom spline r_mults fitted (control for M11) | **2** (0.820) | 19/19 · 16/19 | kernel v5 |
 
 | M13 | `M13_rhino_ribdrift` | M11 + rib drift (line fit step 5) | rejected | — | the drift put ribs on the wrong drawn lines (traced ribs 1.72 mm) |
-| M14 | `M14_rhino_ribspacing` | M11 + 23 arc ribs with a spacing profile around the lobe (line fit step 7) | candidate | 18/19 · 19/19 · rib lines 49.6 % (M11 34.8 %) | Fusion build F4 pending |
+| M14 | `M14_rhino_ribspacing` | M11 + 23 arc ribs with a spacing profile around the lobe (line fit step 7) | **ACTIVE** (since 2026-12-01) | 18/19 · 19/19 · rib lines 49.6 % (M11 34.8 %) | Fusion-verified (F4-1, 0.012 mm) |
 
 Results: `judge/RESULTS.md`, local page `judge/results.html`.
 
