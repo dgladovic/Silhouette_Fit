@@ -1,9 +1,9 @@
 # M14_rhino_ribspacing — progress
 
 ## Status  (overwrite this block only)
-- State: candidate, Fusion build pending (F4)
-- Best E0 (as built): front 18/19, 3/4 19/19, rib lines 49.6 %
-- Next: F4 Fusion build; then H(z) test
+- State: candidate, Fusion-verified (F4-1)
+- Best E0 (as built): front 18/19, 3/4 19/19, rib lines 49.6 % (51.8 % zone mean with H(z), not applied)
+- Next: user: make M14 active? adopt H(z)?
 
 ## Log  (append only, newest at the bottom)
 
@@ -12,3 +12,11 @@
 - kernel teeth = probe teeth (4e-5 mm); kernel line metric 49.6 % (= step 7)
 - checks with M11 camera: front 18/19, 3/4 19/19, traced ribs 0.31 mm, outline max 0.32 mm
 - Fusion script fusion/M14/M14.py with embedded kernel teeth (exact), compiles; not yet built in Fusion
+
+### 2026-11-30 23:33 — Fusion build F4-1 verified (kernel v6)
+- user built fusion/M14 (23 bodies); DumpCanvas vs kernel as built: outline mean 0.003 / max 0.012 mm -> embedded-teeth export works in Fusion
+
+### 2026-11-30 23:33 — step 8: variable apex height H(z) (probe, radius compensated so the outline stays) (kernel v6)
+- one-knot sweep: bottom and top prefer lower H, middle about 2.0-2.3
+- fit H(z) at z 0/63/127/190 = 1.70 / 2.25 / 2.05 / 1.19 mm: 9-zone mean 49.9 -> 51.8 %, mostly the top band (sides 45.6 -> 53.5, middle 52.9 -> 57.5); top centre 47.3 -> 43.9
+- 3/4 lines 55.3 -> 56.0 %, outlines unchanged; not applied yet (needs kernel H(z))

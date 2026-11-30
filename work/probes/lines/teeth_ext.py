@@ -34,6 +34,7 @@ def make(shape, st, N=23, phase=0.0, dist='param', beta=0.0, H=2.0, skew=0.0, dr
     u6 = np.linspace(0, 1, 6)
     ph_z = phase + (C.catmull_keys(DRIFT_Z, drift, zs) if drift is not None else np.zeros(len(zs)))
     SPMAP = spacing_map(warp) if warp is not None else None
+    Hz = (C.catmull_keys(DRIFT_Z, list(H), zs) if np.ndim(H) else np.full(len(zs), float(H)))   # H(z): 4 knots or constant
     out = []
     for i in range(len(zs)):
         g = (np.arange(4 * N + 1) + ph_z[i]) / N                    # slot edges in quarters (4N teeth around)
@@ -58,7 +59,7 @@ def make(shape, st, N=23, phase=0.0, dist='param', beta=0.0, H=2.0, skew=0.0, dr
         a = th + q * (np.pi / 2) + np.radians(tb.rot[i])
         P = np.stack([rr * np.cos(a), rr * np.sin(a)], -1)          # (4N, 6, 2)
         d = P[:, -1] - P[:, 0]; L = np.linalg.norm(d, axis=1, keepdims=True); d = d / L
-        apex = P[:, 0] + (0.5 + skew) * (P[:, -1] - P[:, 0]) + H * np.stack([d[:, 1], -d[:, 0]], -1)
+        apex = P[:, 0] + (0.5 + skew) * (P[:, -1] - P[:, 0]) + Hz[i] * np.stack([d[:, 1], -d[:, 0]], -1)
         out.append(np.concatenate([P, apex[:, None]], 1))
     out = np.array(out)                                             # (nsec, 4N, 7, 2)
     f = CubicSpline(zs, out, axis=0)

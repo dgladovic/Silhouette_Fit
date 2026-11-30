@@ -1,0 +1,94 @@
+Design: generative_lamp_design v2
+Units: mm
+Up axis setting (Y-up=0? Z-up=1?): 1
+
+=== CANVASES ===
+
+-- canvas 'Screenshot 2024-06-25 202822' in component 'generative_lamp_design v2'
+  imageFilename: C:/Users/Dimi/AppData/Local/Temp/Neutron/162117ed-6180-49b2-9ca6-08e6bb5fba45.png
+  opacity: 50
+  isLightBulbOn: False
+  isVisible: False
+  plane origin (0.00, 0.00, 0.00) mm normal (0.0000, 0.0000, 1.0000) u (1.0000, 0.0000, -0.0000) v (-0.0000, 1.0000, 0.0000)
+  transform (adsk::core::Matrix2D): [20.531017, 0.0, -0.37443, 0.0, 12.287503, -0.55813, 0.0, 0.0, 1.0]
+  api attributes: ['assemblyContext', 'cast', 'classType', 'createForAssemblyContext', 'deleteMe', 'deriveFeature', 'entityToken', 'flipHorizontal', 'flipVertical', 'imageFilename', 'isDerived', 'isDisplayedThrough', 'isLightBulbOn', 'isRenderable', 'isSelectable', 'isValid', 'isVisible', 'name', 'nativeObject', 'objectType', 'opacity', 'planarEntity', 'plane', 'saveImage', 'this', 'thisown', 'timelineObject', 'transform']
+
+-- canvas 'Regular_Grande_24c161a9-9352-49e3-871c-fbeb202839e1_1024x1024' in component 'generative_lamp_design v2'
+  imageFilename: C:/Users/Dimi/AppData/Local/Temp/Neutron/32c91b88-b375-4d8d-b097-069f55e105e7.jpg
+  opacity: 100
+  isLightBulbOn: False
+  isVisible: False
+  plane origin (-120.00, 0.00, 0.00) mm normal (1.0000, 0.0000, 0.0000) u (0.0000, 1.0000, 0.0000) v (0.0000, 0.0000, 1.0000)
+  transform (adsk::core::Matrix2D): [77.321484, 0.0, -21.219821, 0.0, 47.495325, -11.617969, 0.0, 0.0, 1.0]
+  api attributes: ['assemblyContext', 'cast', 'classType', 'createForAssemblyContext', 'deleteMe', 'deriveFeature', 'entityToken', 'flipHorizontal', 'flipVertical', 'imageFilename', 'isDerived', 'isDisplayedThrough', 'isLightBulbOn', 'isRenderable', 'isSelectable', 'isValid', 'isVisible', 'name', 'nativeObject', 'objectType', 'opacity', 'planarEntity', 'plane', 'saveImage', 'this', 'thisown', 'timelineObject', 'transform']
+
+-- canvas 'rel_size' in component 'generative_lamp_design v2'
+  imageFilename: C:/Users/Dimi/AppData/Local/Temp/Neutron/5668fc72-f8e6-4599-92cb-da4a4047824c.jpg
+  opacity: 50
+  isLightBulbOn: True
+  isVisible: True
+  plane origin (0.00, -0.00, 60.00) mm normal (1.0000, 0.0000, 0.0000) u (-0.0000, 1.0000, 0.0000) v (0.0000, -0.0000, 1.0000)
+  transform (adsk::core::Matrix2D): [-22.67524, 0.0, 11.33762, 0.0, 26.008172, -13.004086, 0.0, 0.0, 1.0]
+  api attributes: ['assemblyContext', 'cast', 'classType', 'createForAssemblyContext', 'deleteMe', 'deriveFeature', 'entityToken', 'flipHorizontal', 'flipVertical', 'imageFilename', 'isDerived', 'isDisplayedThrough', 'isLightBulbOn', 'isRenderable', 'isSelectable', 'isValid', 'isVisible', 'name', 'nativeObject', 'objectType', 'opacity', 'planarEntity', 'plane', 'saveImage', 'this', 'thisown', 'timelineObject', 'transform']
+
+-- canvas 'rel_size 1' in component 'generative_lamp_design v2'
+  imageFilename: C:/Users/Dimi/AppData/Local/Temp/Neutron/0da799dd-d92b-4f8b-904f-eee384ea10b3.jpg
+  opacity: 50
+  isLightBulbOn: True
+  isVisible: True
+  plane origin (0.00, 0.00, 60.00) mm normal (-0.0000, 1.0000, 0.0000) u (1.0000, 0.0000, 0.0000) v (0.0000, 0.0000, -1.0000)
+  transform (adsk::core::Matrix2D): [-22.697104, 0.0, 11.348552, -0.0, -26.03325, 13.016625, 0.0, 0.0, 1.0]
+  api attributes: ['assemblyContext', 'cast', 'classType', 'createForAssemblyContext', 'deleteMe', 'deriveFeature', 'entityToken', 'flipHorizontal', 'flipVertical', 'imageFilename', 'isDerived', 'isDisplayedThrough', 'isLightBulbOn', 'isRenderable', 'isSelectable', 'isValid', 'isVisible', 'name', 'nativeObject', 'objectType', 'opacity', 'planarEntity', 'plane', 'saveImage', 'this', 'thisown', 'timelineObject', 'transform']
+
+-- canvas 'soft-serve-lamp-creme-atelier-stockholm_dezeen_2364_col_hero' in component 'generative_lamp_design v2'
+  imageFilename: C:/Users/Dimi/AppData/Local/Temp/Neutron/a7d41037-a680-4685-8e13-5dcf64d48331.jpg
+  opacity: 100
+  isLightBulbOn: False
+  isVisible: False
+  plane origin (0.00, 0.00, 0.00) mm normal (1.0000, 0.0000, 0.0000) u (-0.0000, 1.0000, 0.0000) v (0.0000, -0.0000, 1.0000)
+  transform (adsk::core::Matrix2D): [-80.229634, 0.0, 39.37436, 0.0, 45.137651, -14.500238, 0.0, 0.0, 1.0]
+  api attributes: ['assemblyContext', 'cast', 'classType', 'createForAssemblyContext', 'deleteMe', 'deriveFeature', 'entityToken', 'flipHorizontal', 'flipVertical', 'imageFilename', 'isDerived', 'isDisplayedThrough', 'isLightBulbOn', 'isRenderable', 'isSelectable', 'isValid', 'isVisible', 'name', 'nativeObject', 'objectType', 'opacity', 'planarEntity', 'plane', 'saveImage', 'this', 'thisown', 'timelineObject', 'transform']
+
+=== BODY OUTLINE (all visible bodies in root, slice every 5 mm) ===
+bodies: 23
+bounding box min (-84.65, -0.83, 0.00) mm max (110.47, 112.96, 190.00) mm
+z_mm, maxX_mm, maxY_mm, minX_mm, minY_mm, maxRadius_mm
+0.0, 82.91, 82.88, 0.83, -0.83, 82.96
+5.0, 88.43, 88.43, 0.48, -0.48, 88.49
+10.0, 93.30, 93.36, -0.35, 0.35, 93.39
+15.0, 97.54, 97.68, -1.65, 1.65, 97.69
+20.0, 101.15, 101.41, -3.48, 3.48, 101.41
+25.0, 104.16, 104.58, -5.89, 5.89, 104.62
+30.0, 106.59, 107.21, -8.87, 8.87, 107.35
+35.0, 108.43, 109.29, -12.41, 12.41, 109.67
+40.0, 109.69, 110.84, -16.47, 16.47, 111.61
+45.0, 110.36, 112.10, -21.01, 21.01, 113.19
+50.0, 110.42, 112.80, -25.92, 25.92, 114.46
+55.0, 109.86, 112.93, -31.15, 35.30, 115.42
+60.0, 108.66, 112.51, -36.58, 36.58, 116.09
+65.0, 106.81, 111.79, -42.06, 42.13, 116.47
+70.0, 104.34, 110.45, -47.62, 47.69, 116.56
+75.0, 101.45, 108.49, -53.15, 53.15, 116.36
+80.0, 97.48, 105.96, -58.42, 62.60, 115.88
+85.0, 93.88, 103.21, -63.39, 63.39, 115.11
+90.0, 89.27, 99.87, -68.00, 68.00, 114.06
+95.0, 84.19, 95.98, -72.16, 72.16, 112.72
+100.0, 77.41, 91.60, -75.76, 73.28, 111.11
+105.0, 72.89, 90.97, -78.84, 71.95, 109.22
+110.0, 66.82, 91.88, -81.27, 66.82, 107.06
+115.0, 60.59, 92.14, -83.05, 60.59, 104.65
+120.0, 54.28, 91.85, -84.15, 54.28, 102.00
+125.0, 48.01, 91.25, -84.57, 48.01, 99.11
+130.0, 41.87, 90.02, -84.56, 41.87, 96.01
+135.0, 35.95, 88.19, -83.91, 35.95, 92.71
+140.0, 30.32, 85.81, -82.62, 30.32, 89.23
+145.0, 25.09, 83.23, -80.75, 25.09, 85.56
+150.0, 20.30, 80.20, -78.34, 20.30, 81.74
+155.0, 16.01, 76.76, -75.44, 16.01, 77.77
+160.0, 12.24, 72.95, -72.11, 12.24, 73.64
+165.0, 9.01, 68.99, -68.39, 9.01, 69.36
+170.0, 6.31, 64.75, -64.34, 6.31, 64.92
+175.0, 4.10, 60.24, -59.98, 4.10, 60.30
+180.0, 2.36, 55.47, -55.33, 2.36, 55.49
+185.0, 1.02, 50.48, -50.43, 1.02, 50.50
+190.0, 0.10, 45.31, -45.32, 0.10, 45.35
