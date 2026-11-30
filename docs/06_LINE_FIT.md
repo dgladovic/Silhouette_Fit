@@ -25,7 +25,6 @@ overlap or hide each other where the surface turns away; they carry no type info
 | 2b Rib count per segment | best N is 22–23 at **every** height: no extra rib at the wide part, constant count (≈ 23/quarter, 92 total) |
 | 2c Phase per segment | smooth drift +0.12 → −1.18 ribs bottom→top (N 23): **ribs turn ≈ 5° less than the lobes** |
 | 3 Fit phase + drift + 3/4 azimuth | front **34.8 → 54.8 %**, drawn→model 0.56 → **0.34 mm**; 3/4 67.9 → 76.7 % **but** the azimuth moved −1.24° and doubled the 3/4 outline error (0.33 → 0.62 mm): not acceptable as is |
-
 | 3b Phase + drift, 3/4 camera FIXED | combined best: front 40.0 %, 3/4 76.9 %. The views disagree by ≈ 1/8 rib (≈ 0.5°) above the waist: the 3/4-best layout gives S12–S16 96–98 % in 3/4 but 26–36 % in front, and the reverse |
 | 4A + width distribution β and apex height H | 58.8 % combined (3b: 58.5 %): β ≈ 0 (uniform arc length), H ≈ 1.97 mm. **Width distribution does not resolve the conflict** |
 | 4B + twist (k1, k2, max) + base (v, s) | running when the session ended (2026-11-30); result in `work/probes/lines/step4_result.json` + `step4_*.png` |
