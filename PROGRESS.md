@@ -184,3 +184,10 @@ The 3/4 camera calibration had been stopping early in every model. Fixed (multi-
   drawn lines. Findings: ≈ 23 ribs/quarter at every height; the ribs turn ≈ 5° less than the lobes (phase drift);
   H 2.0 mm best. Step 3 (phase + drift): front contained 34.8 → 54.8 %, but its 3/4 camera move broke the 3/4 outline.
 - Next: refit with the outline camera fixed, then free base/twist in the line objective; then kernel + Fusion.
+
+## 2026-11-30 (end of day) — line fit status
+- 3/4 camera fixed (user decision). Step 3b: phase + drift on both views → front 40 %, 3/4 77 % contained; the two drawings
+  disagree by ≈ 1/8 rib above the waist. Step 4A (width distribution + H): 58.8 % combined, no real gain.
+- Decision: the **front drawing is the reference** for rib placement; 3/4 becomes a check.
+- Step 4B (twist + base) was still running at the end of the session → `work/probes/lines/step4_result.json`.
+- Tomorrow: read 4B, then the front-reference fit (docs/06_LINE_FIT.md "Next").

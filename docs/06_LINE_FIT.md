@@ -26,9 +26,19 @@ overlap or hide each other where the surface turns away; they carry no type info
 | 2c Phase per segment | smooth drift +0.12 → −1.18 ribs bottom→top (N 23): **ribs turn ≈ 5° less than the lobes** |
 | 3 Fit phase + drift + 3/4 azimuth | front **34.8 → 54.8 %**, drawn→model 0.56 → **0.34 mm**; 3/4 67.9 → 76.7 % **but** the azimuth moved −1.24° and doubled the 3/4 outline error (0.33 → 0.62 mm): not acceptable as is |
 
-## Next
-1. Refit with the 3/4 camera held at the outline-fitted (kernel v5) value, or with the outline residual in the objective.
-2. Then free the base shape (v, s) and twist in the line objective (front + 3/4), M11 extension.
-3. If it holds: move the extended layout (N, phase, drift, arc distribution) into the kernel + Fusion template, rebuild in
-   Fusion (DumpCanvas + `InsertCanvases`), update M11.
+| 3b Phase + drift, 3/4 camera FIXED | combined best: front 40.0 %, 3/4 76.9 %. The views disagree by ≈ 1/8 rib (≈ 0.5°) above the waist: the 3/4-best layout gives S12–S16 96–98 % in 3/4 but 26–36 % in front, and the reverse |
+| 4A + width distribution β and apex height H | 58.8 % combined (3b: 58.5 %): β ≈ 0 (uniform arc length), H ≈ 1.97 mm. **Width distribution does not resolve the conflict** |
+| 4B + twist (k1, k2, max) + base (v, s) | running when the session ended (2026-11-30); result in `work/probes/lines/step4_result.json` + `step4_*.png` |
+
+## Decisions (user, 2026-11-30)
+- The 3/4 camera stays **fixed** at its outline-fitted value (kernel v5); letting the line fit move it (step 3) broke the 3/4 outline.
+- **The front drawing is the reference for rib placement** (sharper: 0.14 mm/px vs 0.39 mm/px). The 3/4 view becomes a check,
+  because the two illustrations disagree by ≈ 0.5° in rib phase, and the 3/4 azimuth is only known to about ±0.5° from the outline.
+
+## Next (tomorrow)
+1. Read `step4_result.json` (stage B). If twist/base resolved the conflict, use it; if not, refit with the **front lines as the
+   objective** (3/4 lines and both outlines as guards), starting from step 3 (front 54.8 %) and stage-B values.
+2. Then free base/twist further in that front objective; check 3/4 lines and both outlines; show the coloured bands.
+3. If it holds: move the extended layout (N 23, phase, drift, arc distribution, H) into the kernel + Fusion template,
+   rebuild in Fusion (DumpCanvas + `InsertCanvases`), update M11.
 GPU: not needed so far (render + metric ≈ 0.8 s; fits run in parallel processes). AMD on Windows → OpenGL (moderngl) if needed later.
