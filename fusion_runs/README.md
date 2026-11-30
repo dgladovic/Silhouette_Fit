@@ -61,3 +61,11 @@ Both top models pass the buildability gate in real Fusion. The dumps were first 
 | F3-1 | `Silhouette_Fit/models/M11_rhino_nurbs/fusion/M11` (30 sections, 23 teeth, 'param' placement: first real test of this branch) | DumpCanvas | `fusion_runs/F3-1_M11.txt` |
 New empty design; note build time and warnings. Save the dump into `fusion_runs/` (last time it landed in the model's fusion folder, which is also fine).
 | F3-1 | 2026-11-29 | — | M11 Fusion build vs kernel as built: outline mean 0.003 / max 0.011 mm, 23 bodies. The 'param' placement works in Fusion. |
+
+## Canvases for measuring (`InsertCanvases/`)
+Run `Silhouette_Fit/InsertCanvases` in the design with the built lamp (e.g. after `models/M11_rhino_nurbs/fusion/M11`).
+It inserts `target_front` (the front drawing on the YZ plane, exactly where the original 'rel_size' canvas sat) and
+`target_view34` (the 3/4 drawing on a plane perpendicular to M11's fitted 3/4 camera, through z = 95 mm), then turns
+the view to the 3/4 camera (`VIEW` at the top: '3/4', 'front' or None). Opacity 50 %. The 3/4 drawing has slight
+perspective (camera about 1.5 m away), so expect up to about 1 mm drift far from the plane centre.
+First run: report any API error message; the script is new and untested in Fusion.

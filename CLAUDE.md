@@ -13,6 +13,7 @@ reference drawings and photos in `reference/`, matching **both the outline and t
 | A height band looks wrong, fitting, accepting a result | `docs/03_SEGMENTS.md` + `segments.json` |
 | Spawning a subagent, or working as one | `docs/04_AGENT_WORKFLOW.md` (agents: `.claude/agents/`) |
 | Model study: model setups M01–M10, the 5-parameter sweeps, the judge, geometry options | `docs/05_EXPERIMENTS.md`, `targets/README.md` |
+| Rib placement, rib count, drawn rib lines (valleys / ridges), 'every rib in its band' | `docs/06_LINE_FIT.md` |
 
 The user's **earlier scripts** (custom-spline base, cubic and Bézier twists, keyframe tables, the tkinter Bézier
 designer tools) live one level up in `../` (`BaseScript`, `FulLTextureLamp`, `Grasshoper`, `Grasshoper_full`,

@@ -176,3 +176,11 @@ User kept M11 as is (front 18/19, 3/4 16/19). S10 recorded as the drawing's limi
 
 ## 2026-11-30 — kernel v5 (3/4 camera fix): all 12 models re-run
 The 3/4 camera calibration had been stopping early in every model. Fixed (multi-start, coarse-to-fine), all models re-run and verified. **M11: front 18/19, 3/4 19/19, judge 0.850 (rank 1)**; M12 0.820, M03 0.804. Results: judge/RESULTS.md, judge/results.html.
+
+## 2026-11-30 — where we stand: line fit ("every rib in its band"), in progress
+- Active model: **M11** (front 18/19, 3/4 19/19 on the outline/path metrics, Fusion-verified). Unchanged.
+- New: `InsertCanvases/` Fusion script (front + 3/4 canvases, calibrated; untested in Fusion).
+- New approach (docs/06_LINE_FIT.md): compare the model's discrete rib lines (valleys + ridges, hidden-line render) with the
+  drawn lines. Findings: ≈ 23 ribs/quarter at every height; the ribs turn ≈ 5° less than the lobes (phase drift);
+  H 2.0 mm best. Step 3 (phase + drift): front contained 34.8 → 54.8 %, but its 3/4 camera move broke the 3/4 outline.
+- Next: refit with the outline camera fixed, then free base/twist in the line objective; then kernel + Fusion.
