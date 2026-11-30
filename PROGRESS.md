@@ -197,3 +197,6 @@ User switched from M11 to M14 (M11 shape + 23 arc ribs with a spacing profile, n
 
 ## 2026-12-01 — quality checks re-evaluated
 Rib-line check made two-sided (recall + precision → F1); M14 F1 50.8 % at 0.3 mm. All levers plateau at ≈ 51 % (waist, twist, rib height, calibration). Proposal to user: bar = 80 % F1 at 0.5 mm (≈ line width), joint fit, better reference for the strict 0.3 mm level. See docs/06.
+
+- 2026-12-01 (late): rounded-rib line renderer (`work/probes/lines/rounded.py`) + profile x phase scan (`scan_rounded.py`).
+  Hypothesis not confirmed in its first form (no single phase for both views, front not above sharp). Details docs/06. Active model unchanged (M14).

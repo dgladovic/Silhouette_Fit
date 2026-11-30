@@ -79,3 +79,15 @@ GPU: not needed so far (render + metric ≈ 0.8 s; fits run in parallel processe
   (section type × rib displacement rule × graph-mapper types) with the new renderer. (5) GPU (OpenGL/moderngl, works on
   AMD/Windows) → global optimisation (CMA-ES, 30–50 params). (6) Blender render with photo-2 camera as a final check.
   (7) Printing constraints (groove = extrusion width?) as hints.
+
+## 2026-12-01 (late) — first test of the rounded-rib hypothesis: NOT confirmed yet
+- New renderer `work/probes/lines/rounded.py`: rib profile = V groove (width g, shoulder height hs) + crest (1 - u^p);
+  lines = visible creases + occluding contours (image-space depth/surface jumps) + outline. Sharp teeth through it reproduce
+  lines.py (front F1@0.5 63.4 vs 65.2 %, 3/4 F1@0.6 59.4 vs 59.7 %), ~1 s per render.
+- `scan_rounded.py` (results `scan_rounded.json`): 16 profiles x 24 rib phases (whole-layout shift, ribs), both views.
+  * sharp M14: front best 63.4 @ 0, 3/4 best 72.2 @ -0.417 (front there 53.9) -> the two views still want different phases.
+  * rounded profiles: front best 53-63 % (never above sharp), 3/4 best 62-71 %; phase gap 0.125-0.5 rib in all of them.
+  * contours alone: ~25 % -> the drawn lines are mostly creases, not crest contours.
+- Conclusion so far: a rounded profile with this line set does NOT give one phase for both views and does not lift the front.
+  Open: (a) why the 3/4 prefers a ~0.4-0.6 rib shift (valley/ridge swap? 3/4 camera rib-level registration?);
+  (b) finer profile families (asymmetric crest, groove offset from the valley); (c) ideas 2-4 in the list above.
