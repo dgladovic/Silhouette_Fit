@@ -35,6 +35,8 @@ class Tables:
         if hasattr(shape, 'uth'):
             uth = np.asarray(shape.uth(Z), float)
             self.uth = np.broadcast_to(uth, (len(Z), uth.shape[-1])) if uth.shape[0] == 1 else uth
+        # v6: rib phase (in ribs) for placement 'arcN': ribs turn relative to the lobes (phase start + drift with height)
+        self.phase = np.asarray(shape.rib_phase(Z), float) * np.ones_like(Z) if hasattr(shape, 'rib_phase') else np.zeros_like(Z)
 
 
 def u_grid(uth):
@@ -42,11 +44,27 @@ def u_grid(uth):
 
 
 # ------------------------------------------------------------------------------------------------ teeth
-def _teeth_local(r0, rho, S, st, uth=None):
-    """(N, 7, 2) local points: p1, 4 base-arc points, p2, apex. uth: θ(u) row, needed for placement 'param'."""
+def _arcN_theta(w, S):
+    """layout coordinate w (in quarters, any real) -> θ (unwrapped): uniform arc length inside every quarter."""
+    wq = np.floor(w); wf = w - wq
+    return np.interp(wf * S[-1], S, TH) + wq * (np.pi / 2)
+
+
+def _teeth_local(r0, rho, S, st, uth=None, phase=0.0):
+    """(N, 7, 2) local points: p1, 4 base-arc points, p2, apex. uth: θ(u) row, needed for placement 'param'.
+    phase (ribs): start of the rib pattern for placement 'arcN' (v6)."""
     N, H = int(st['N']), float(st['H'])
     f = float(st.get('fill', 1.0))
     u6 = np.linspace(0, 1, 6)
+    if st.get('placement') == 'arcN':                       # v6: N full teeth, uniform arc length, pattern starts at phase
+        g = (np.arange(N + 1) + phase) / N
+        w = g[:-1, None] + (g[1:] - g[:-1])[:, None] * (0.5 - f / 2 + f * u6[None, :])
+        th = _arcN_theta(w, S)
+        rr = r0 * np.interp(np.mod(th, np.pi / 2), TH, rho)
+        P = np.stack([rr * np.cos(th), rr * np.sin(th)], -1)
+        d = P[:, -1] - P[:, 0]; d = d / np.linalg.norm(d, axis=1, keepdims=True)
+        apex = (P[:, 0] + P[:, -1]) / 2 + H * np.stack([d[:, 1], -d[:, 0]], -1)
+        return np.concatenate([P, apex[:, None]], 1)
     if st.get('placement', 'arc') == 'arc':
         L = r0 * S[-1]
         Wt = float(st.get('target_w', 9.0))
@@ -81,7 +99,7 @@ def teeth_world(tb, st):
     """(nz, N, 7, 2) world points of ONE quarter at every height of the Tables."""
     out = []
     for i in range(len(tb.Z)):
-        P = _teeth_local(tb.r0[i], tb.rho[i], tb.S[i], st, None if tb.uth is None else tb.uth[i])
+        P = _teeth_local(tb.r0[i], tb.rho[i], tb.S[i], st, None if tb.uth is None else tb.uth[i], tb.phase[i])
         a = np.radians(tb.rot[i]); c, s = np.cos(a), np.sin(a)
         out.append(P @ np.array([[c, s], [-s, c]]))
     return np.array(out)
@@ -150,6 +168,9 @@ def rib_start(shape, st, x0, z0):
     i = np.argmin(np.abs(xs - x0))
     theta0 = th[i] - rot0
     q = np.floor(theta0 / (np.pi / 2)); local = theta0 - q * np.pi / 2
+    if st.get('placement') == 'arcN':                       # v6: arc fraction minus the rib phase at the start height
+        N = int(st['N'])
+        return q, float(np.interp(local, TH, tb.S[0]) / tb.S[0][-1] - tb.phase[0] / N)
     if st.get('placement', 'arc') == 'arc':
         return q, float(np.interp(local, TH, tb.S[0]) / tb.S[0][-1])
     if st.get('placement') == 'param':
@@ -161,7 +182,14 @@ def rib_xy(tb, st, q, inv):
     xs, ys = np.empty(len(tb.Z)), np.empty(len(tb.Z))
     arc = st.get('placement', 'arc') == 'arc'
     par = st.get('placement') == 'param'
+    arcN = st.get('placement') == 'arcN'
     for j in range(len(tb.Z)):
+        if arcN:                                            # v6: the rib follows the rib phase (drift), not the lobe
+            th_u = _arcN_theta(np.array([inv + tb.phase[j] / int(st['N'])]), tb.S[j])[0]
+            rho = np.interp(np.mod(th_u, np.pi / 2), TH, tb.rho[j])
+            phi = th_u + q * np.pi / 2 + np.radians(tb.rot[j])
+            xs[j] = tb.r0[j] * rho * np.cos(phi); ys[j] = tb.r0[j] * rho * np.sin(phi)
+            continue
         if par:
             th_l = np.interp(inv, u_grid(tb.uth[j]), tb.uth[j])
         else:

@@ -13,7 +13,17 @@ from bases import TH
 DRIFT_Z = [0.0, 63.333, 126.667, 190.0]
 
 
-def make(shape, st, N=23, phase=0.0, dist='param', beta=0.0, H=2.0, skew=0.0, drift=None):
+def spacing_map(warp):
+    """warp = (c1, s1, c2, s2): rib density around the lobe exp(c1 cos2πw + s1 sin2πw + c2 cos4πw + s2 sin4πw);
+    returns w -> w' (monotone, 0 -> 0, 1 -> 1). Ribs are narrow where the density is high."""
+    W = np.linspace(0, 1, 801)
+    c1, s1, c2, s2 = warp
+    dens = np.exp(c1 * np.cos(2 * np.pi * W) + s1 * np.sin(2 * np.pi * W) + c2 * np.cos(4 * np.pi * W) + s2 * np.sin(4 * np.pi * W))
+    cum = np.r_[0.0, np.cumsum((dens[1:] + dens[:-1]) / 2)]; cum /= cum[-1]
+    return lambda w: np.interp(w, cum, W)        # equal steps in rib count -> positions where the density puts them
+
+
+def make(shape, st, N=23, phase=0.0, dist='param', beta=0.0, H=2.0, skew=0.0, drift=None, gamma=0.0, warp=None):
     """drift: rib phase change (in ribs) at DRIFT_Z (Catmull-Rom): the ribs turn relative to the lobes."""
     import curves as C
     zs = G.section_heights(shape, st)
@@ -23,11 +33,16 @@ def make(shape, st, N=23, phase=0.0, dist='param', beta=0.0, H=2.0, skew=0.0, dr
         uth = np.broadcast_to(uth, (len(zs), uth.shape[1]))
     u6 = np.linspace(0, 1, 6)
     ph_z = phase + (C.catmull_keys(DRIFT_Z, drift, zs) if drift is not None else np.zeros(len(zs)))
+    SPMAP = spacing_map(warp) if warp is not None else None
     out = []
     for i in range(len(zs)):
         g = (np.arange(4 * N + 1) + ph_z[i]) / N                    # slot edges in quarters (4N teeth around)
         G6 = g[:-1, None] + (g[1:] - g[:-1])[:, None] * u6[None, :]
         q = np.floor(G6); w = G6 - q
+        if gamma:                                                     # width warp: ribs wider at the tip (gamma > 0) or crease
+            w = np.clip(w + gamma * np.sin(2 * np.pi * w) / (2 * np.pi), 0.0, 1.0)
+        if warp is not None:                                          # step 7: rib-spacing profile around the lobe
+            w = SPMAP(w)
         S = tb.S[i]; rho = tb.rho[i]
         th_arc = np.interp(w * S[-1], S, TH)
         th_ang = w * (np.pi / 2)

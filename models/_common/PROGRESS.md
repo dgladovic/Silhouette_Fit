@@ -134,3 +134,22 @@
 
 ### 2026-11-30 — v5 round results
 - All 12 re-run and verified (judge/verify_e0.py all confirmed). Ranking: M11 0.850 (18/19, 19/19), M12 0.820, M03 0.804, M01 0.705 …
+
+### 2026-12-01 — kernel v6: rib placement 'arcN' with rib phase + drift
+- `geometry`: placement `'arcN'` = N full teeth per quarter, uniform arc length, pattern starting at the rib phase
+  `shape.rib_phase(z)` (in ribs; start + drift with height). The rib-path check (`rib_start` / `rib_xy`) follows the same phase.
+- Gate: M03 and M11 recompute unchanged (judge/verify_e0.py). Existing placements ignore the phase.
+- First user: M13 (`models/M13_rhino_ribdrift`, the line-fit candidate from docs/06 step 5).
+- Open question: the traced-rib check (M11 0.28 mm, no drift) and the line check (drift +1.2 ribs) disagree; decided by eye
+  from `work/probes/lines/M1{1,3}_front_bands_upper.png`. Fusion template has no 'arcN' branch yet.
+
+### 2026-12-01 — bug fix: the orientation wrapper dropped `rib_phase`
+- `study._wrap_orient` (v3) and `_Wrap` rebuilt the Shape and passed only r0, twist, rho, zt, uth. So every kernel
+  evaluation of M13 ran with **no rib phase or drift**. The M13 kernel numbers logged earlier today (front 14/19, rib 0.41 mm,
+  and the zone table) were wrong. Fixed: both wrappers keep `rib_phase`. Check: kernel 'arcN' teeth = probe teeth (0.000 mm);
+  M03 and M11 still verify unchanged.
+- **Finding with the fix:** M13 with its drift really applied scores front 4/19, traced-rib error 1.72 mm (3.3 mm at S15),
+  against M11's 0.28 mm. Individual drawn lines followed from the rim do NOT drift; the line metric's "drift" was a
+  rib-identity alias: the lamp twists, so the front centre sees a different part of the lobe at each height, and a phase
+  change with height imitates a rib SPACING that varies around the lobe. Next (step 7): no drift, richer rib-spacing
+  profile around the lobe. M13 as it stands is rejected.

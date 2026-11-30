@@ -27,14 +27,24 @@ overlap or hide each other where the surface turns away; they carry no type info
 | 3 Fit phase + drift + 3/4 azimuth | front **34.8 → 54.8 %**, drawn→model 0.56 → **0.34 mm**; 3/4 67.9 → 76.7 % **but** the azimuth moved −1.24° and doubled the 3/4 outline error (0.33 → 0.62 mm): not acceptable as is |
 | 3b Phase + drift, 3/4 camera FIXED | combined best: front 40.0 %, 3/4 76.9 %. The views disagree by ≈ 1/8 rib (≈ 0.5°) above the waist: the 3/4-best layout gives S12–S16 96–98 % in 3/4 but 26–36 % in front, and the reverse |
 | 4A + width distribution β and apex height H | 58.8 % combined (3b: 58.5 %): β ≈ 0 (uniform arc length), H ≈ 1.97 mm. **Width distribution does not resolve the conflict** |
-| 4B + twist (k1, k2, max) + base (v, s) | running when the session ended (2026-11-30); result in `work/probes/lines/step4_result.json` + `step4_*.png` |
+| 4B + twist + base | never finished (killed at session end) |
+| 5 FRONT reference (user decision): front lines = objective, 3/4 lines + outlines = guards | stage 1 (layout) 48.6 %, stage 2 (+ twist, base) **front 57.8 %**, drawn→model 0.33 mm; 3/4 lines 67.9 → 56.7 % (accepted: 3/4 = boundary check, option b) |
+| Kernel v6 + M13 | placement 'arcN' with rib phase + drift in the kernel; M13 = M11 + step-5 layout. Kernel checks: front 14/19 (M11 18/19), traced-rib error 0.41 mm (M11 0.28), 3/4 19/19. ~~front 14/19~~ (computed without the drift: wrapper bug, fixed 2026-12-01). With the drift really applied: **front 4/19, traced-rib error 1.72 mm** (M11 0.28). |
+| 6 zone-weighted (9 cells), + width warp γ | mean cell 56.3 → 59.3 % (probe, with drift) — superseded by the finding below |
+| **Finding** | **The ribs do not drift.** Individual drawn lines stay with the lobes (M11 0.28 mm). The line metric's drift was an identity alias: the twist makes the front centre see a different part of the lobe at each height, so a height-dependent phase imitates a **rib spacing that varies around the lobe**. User's observation (M13 right where the surface faces the camera, wrong going around) matches. |
 
 ## Decisions (user, 2026-11-30)
 - The 3/4 camera stays **fixed** at its outline-fitted value (kernel v5); letting the line fit move it (step 3) broke the 3/4 outline.
 - **The front drawing is the reference for rib placement** (sharper: 0.14 mm/px vs 0.39 mm/px). The 3/4 view becomes a check,
   because the two illustrations disagree by ≈ 0.5° in rib phase, and the 3/4 azimuth is only known to about ±0.5° from the outline.
 
-## Next (tomorrow)
+| 7 **no drift**, rib-spacing profile around the lobe (2 harmonics) + phase + H, M11 shape frozen | mean of 9 zones 32.2 (M11) → 42.0 (uniform) → **49.9 %**; waist centre/middle 16/8 → 45/47 %; traced ribs unchanged (0.28 mm); outlines slightly better; 3/4 lines 55 %. Rib width ±9 % around the lobe. User: "looks good, issues in some places, promising" |
+
+## Next (2026-12-01)
+Step 7: **no drift**; richer rib-spacing profile around the lobe (2–3 smooth terms, asymmetric allowed) + phase + H; front lines
+with 9 equally weighted zones = objective; traced-rib check (≈ M11), 3/4 lines (boundary) and outlines = guards.
+
+## Earlier plan (2026-11-30, superseded)
 1. Read `step4_result.json` (stage B). If twist/base resolved the conflict, use it; if not, refit with the **front lines as the
    objective** (3/4 lines and both outlines as guards), starting from step 3 (front 54.8 %) and stage-B values.
 2. Then free base/twist further in that front objective; check 3/4 lines and both outlines; show the coloured bands.

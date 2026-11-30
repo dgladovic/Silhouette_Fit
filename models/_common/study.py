@@ -20,7 +20,7 @@ import targets as T
 import geometry as G
 import score as SC
 
-KERNEL_VERSION = 5
+KERNEL_VERSION = 6
 # v4: placement 'param' (teeth/ribs at uniform curve parameter u of the section; Shape.uth). Nothing else changed.
 # v3: every model gets a free global orientation offset (deg) appended by the kernel (load_model)
 ORIENT = os.environ.get('STUDY_NO_ORIENT') != '1'
@@ -54,7 +54,10 @@ def _wrap_orient(mod):
 
     def shape(p):
         p = np.asarray(p, float); sh = base_shape(p[:n]); o = float(p[n])
-        return Shape(sh.r0, (lambda z, f=sh.twist: f(z) + o), sh.rho, getattr(sh, 'zt', None), getattr(sh, 'uth', None))
+        out = Shape(sh.r0, (lambda z, f=sh.twist: f(z) + o), sh.rho, getattr(sh, 'zt', None), getattr(sh, 'uth', None))
+        if hasattr(sh, 'rib_phase'):                 # v6: keep the rib phase / drift (was dropped before 2026-12-01)
+            out.rib_phase = sh.rib_phase
+        return out
     mod.shape = shape
     mod.penalty = lambda p: base_pen(np.asarray(p, float)[:n])
     mod.constraints = lambda p: base_cons(np.asarray(p, float)[:n])
@@ -257,6 +260,8 @@ class _Wrap:
             self.zt = sh.zt
         if hasattr(sh, 'uth'):
             self.uth = sh.uth
+        if hasattr(sh, 'rib_phase'):
+            self.rib_phase = sh.rib_phase
 
 
 def _levels(model, sh, cam, base_res, variants):
