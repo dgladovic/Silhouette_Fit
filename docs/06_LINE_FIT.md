@@ -63,3 +63,19 @@ with 9 equally weighted zones = objective; traced-rib check (≈ M11), 3/4 lines
 3. If it holds: move the extended layout (N 23, phase, drift, arc distribution, H) into the kernel + Fusion template,
    rebuild in Fusion (DumpCanvas + `InsertCanvases`), update M11.
 GPU: not needed so far (render + metric ≈ 0.8 s; fits run in parallel processes). AMD on Windows → OpenGL (moderngl) if needed later.
+
+## 2026-12-01 — breakthrough hypothesis: rounded ribs, view-dependent lines
+- **Photos 2 and 4** (close-ups in the session): ribs are **scalloped**: wide rounded bright crests, narrow dark grooves; FDM
+  layer lines (vase-mode print), so the ribs are in the CAD. Not sharp triangles.
+- **Test** (`work/probes/lines/viewdep.py`): position of every drawn line across its model rib vs how much the surface faces
+  the camera. Front: facing ≈ 1 → lines at ≈ 0.04 and 0.8–0.9 (both around the GROOVE); facing 0.5–0.7 → 0.04 and 0.46
+  (groove + CREST middle). The second line moves with the viewing angle → the drawn lines are **view-dependent**: groove
+  shoulders (creases) + occluding contours of the rounded crests (appear only at a slant). Explains the front/3/4 phase
+  conflict (≈ 1/8 rib), the even ~50 % plateau, and M13 "right where facing, wrong around".
+- **Ideas (unlimited resources), in order**: (1) rounded-rib profile (crest height, roundness, groove width) + a Make2D-style
+  line renderer (visible creases + occluding contours, exact hidden lines); decisive test = ONE layout fits front AND 3/4
+  → M15. (2) Photos as calibrated real-world views (perspective camera per photo; compare grooves). (3) Full rib map:
+  order-preserving multi-line tracker in both views → infer the generating rule. (4) Search Grasshopper recipes
+  (section type × rib displacement rule × graph-mapper types) with the new renderer. (5) GPU (OpenGL/moderngl, works on
+  AMD/Windows) → global optimisation (CMA-ES, 30–50 params). (6) Blender render with photo-2 camera as a final check.
+  (7) Printing constraints (groove = extrusion width?) as hints.
