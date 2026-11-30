@@ -153,3 +153,9 @@
   rib-identity alias: the lamp twists, so the front centre sees a different part of the lobe at each height, and a phase
   change with height imitates a rib SPACING that varies around the lobe. Next (step 7): no drift, richer rib-spacing
   profile around the lobe. M13 as it stands is rejected.
+
+### 2026-12-01 — v6 rib-spacing profile + embedded Fusion teeth; M14
+- `geometry.spacing_map` + `Shape.rib_spacing` in placement 'arcN' (forward map for teeth, inverse for the rib-path check);
+  wrappers pass `rib_phase` and `rib_spacing` through.
+- `fusion_template`: for 'arcN' the kernel's exact tooth points are embedded (TEETH table); the Fusion script only draws and lofts.
+- M14 = M11 + step-7 layout: kernel = probe (4e-5 mm); front 18/19, 3/4 19/19, rib lines 49.6 %. M03/M11 verify unchanged.

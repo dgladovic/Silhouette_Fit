@@ -33,6 +33,8 @@ FILL = {FILL}
 SECTIONS = {SECTIONS}
 # placement 'param' only: theta(u) in rad per section (same order as SECTIONS), u uniform 0..1; None otherwise
 UTHS = {UTHS}
+# 'arcN' (kernel v6): exact tooth points per section, world mm (p1, 4 base points, p2), apex. None = compute here.
+TEETH = {TEETH}
 
 
 def section_xy(r0, tw, rho, th):
@@ -145,7 +147,7 @@ def run(context):
                 pts.add(P3(section_xy(r0, tw, interp(th, [0.5 * math.pi * i / (n - 1) for i in range(n)], rho), th)))
             sp = sk.sketchCurves.sketchFittedSplines.add(pts); sp.isConstruction = True
             lines = sk.sketchCurves.sketchLines; fs = sk.sketchCurves.sketchFittedSplines
-            for P, apex in teeth(r0, tw, rho, UTHS[isec] if UTHS else None):
+            for P, apex in (TEETH[isec] if TEETH else teeth(r0, tw, rho, UTHS[isec] if UTHS else None)):
                 l1 = lines.addByTwoPoints(P3(P[0]), P3(apex))
                 l2 = lines.addByTwoPoints(l1.endSketchPoint, P3(P[-1]))
                 c = adsk.core.ObjectCollection.create()
@@ -179,9 +181,19 @@ def export(model, p, model_dir, kernel=1):
     if st.get('placement') == 'param':                       # v4: θ(u) per section, NSU samples uniform in u
         ug = G.u_grid(tb.uth[0]); uq = np.linspace(0, 1, NSU)
         uths = "[\n" + ",\n".join("    " + str([round(float(v), 7) for v in np.interp(uq, ug, tb.uth[i])]) for i in range(len(zs))) + ",\n]"
+    teeth_txt = 'None'
+    if st.get('placement') == 'arcN':                        # v6: embed the kernel's exact tooth points (one quarter)
+        Pw = G.teeth_world(tb, st)                             # (nsec, N, 7, 2) world mm
+        secs = []
+        for i in range(len(zs)):
+            tt = [([(round(float(x), 5), round(float(y), 5)) for x, y in Pw[i, k, :6]], (round(float(Pw[i, k, 6, 0]), 5), round(float(Pw[i, k, 6, 1]), 5)))
+                  for k in range(Pw.shape[1])]
+            secs.append("    " + repr(tt))
+        nl = chr(10)
+        teeth_txt = "[" + nl + ("," + nl).join(secs) + "," + nl + "]"
     code = SCRIPT.format(ID=model.ID, TITLE=model.TITLE, KERNEL=kernel, N=int(st['N']), H=float(st['H']),
                          PLACEMENT=st.get('placement', 'arc'), TW=float(st.get('target_w', 9.0)), FILL=float(st.get('fill', 1.0)),
-                         NSEC=len(zs), SECTIONS=body, UTHS=uths)
+                         NSEC=len(zs), SECTIONS=body, UTHS=uths, TEETH=teeth_txt)
     out = os.path.join(model_dir, 'fusion', model.ID); os.makedirs(out, exist_ok=True)
     open(os.path.join(out, f'{model.ID}.py'), 'w', encoding='utf-8').write(code)
     json.dump(MANIFEST, open(os.path.join(out, f'{model.ID}.manifest'), 'w'), indent=1)

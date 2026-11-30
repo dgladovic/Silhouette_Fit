@@ -40,6 +40,8 @@ overlap or hide each other where the surface turns away; they carry no type info
 
 | 7 **no drift**, rib-spacing profile around the lobe (2 harmonics) + phase + H, M11 shape frozen | mean of 9 zones 32.2 (M11) → 42.0 (uniform) → **49.9 %**; waist centre/middle 16/8 → 45/47 %; traced ribs unchanged (0.28 mm); outlines slightly better; 3/4 lines 55 %. Rib width ±9 % around the lobe. User: "looks good, issues in some places, promising" |
 
+| **M14** | M11 + step-7 layout in kernel v6 ('arcN' + spacing profile): front 18/19, 3/4 19/19, traced ribs 0.31 mm, outline max 0.32 mm, **rib lines 49.6 %**; Fusion script with exact embedded teeth |
+
 ## Next (2026-12-01)
 Step 7: **no drift**; richer rib-spacing profile around the lobe (2–3 smooth terms, asymmetric allowed) + phase + H; front lines
 with 9 equally weighted zones = objective; traced-rib check (≈ M11), 3/4 lines (boundary) and outlines = guards.

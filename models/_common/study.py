@@ -55,8 +55,9 @@ def _wrap_orient(mod):
     def shape(p):
         p = np.asarray(p, float); sh = base_shape(p[:n]); o = float(p[n])
         out = Shape(sh.r0, (lambda z, f=sh.twist: f(z) + o), sh.rho, getattr(sh, 'zt', None), getattr(sh, 'uth', None))
-        if hasattr(sh, 'rib_phase'):                 # v6: keep the rib phase / drift (was dropped before 2026-12-01)
-            out.rib_phase = sh.rib_phase
+        for a in ('rib_phase', 'rib_spacing'):       # v6: keep the rib layout attributes (was dropped before 2026-12-01)
+            if hasattr(sh, a):
+                setattr(out, a, getattr(sh, a))
         return out
     mod.shape = shape
     mod.penalty = lambda p: base_pen(np.asarray(p, float)[:n])
@@ -260,8 +261,9 @@ class _Wrap:
             self.zt = sh.zt
         if hasattr(sh, 'uth'):
             self.uth = sh.uth
-        if hasattr(sh, 'rib_phase'):
-            self.rib_phase = sh.rib_phase
+        for a in ('rib_phase', 'rib_spacing'):
+            if hasattr(sh, a):
+                setattr(self, a, getattr(sh, a))
 
 
 def _levels(model, sh, cam, base_res, variants):

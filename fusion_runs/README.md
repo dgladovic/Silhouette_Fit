@@ -69,3 +69,9 @@ It inserts `target_front` (the front drawing on the YZ plane, exactly where the 
 the view to the 3/4 camera (`VIEW` at the top: '3/4', 'front' or None). Opacity 50 %. The 3/4 drawing has slight
 perspective (camera about 1.5 m away), so expect up to about 1 mm drift far from the plane centre.
 First run: report any API error message; the script is new and untested in Fusion.
+
+## F4 — build M14 (manual)
+| Run | Script folder | Then | Save the dump as |
+|---|---|---|---|
+| F4-1 | `Silhouette_Fit/models/M14_rhino_ribspacing/fusion/M14` (30 sections, 23 teeth per quarter, exact tooth points embedded) | DumpCanvas; then `InsertCanvases` to compare by eye | `fusion_runs/F4-1_M14.txt` |
+New empty design. The script is 166 kB (the tooth table); first build of the embedded-teeth branch.

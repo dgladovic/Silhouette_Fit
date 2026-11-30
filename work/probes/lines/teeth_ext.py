@@ -17,8 +17,8 @@ def spacing_map(warp):
     """warp = (c1, s1, c2, s2): rib density around the lobe exp(c1 cos2πw + s1 sin2πw + c2 cos4πw + s2 sin4πw);
     returns w -> w' (monotone, 0 -> 0, 1 -> 1). Ribs are narrow where the density is high."""
     W = np.linspace(0, 1, 801)
-    c1, s1, c2, s2 = warp
-    dens = np.exp(c1 * np.cos(2 * np.pi * W) + s1 * np.sin(2 * np.pi * W) + c2 * np.cos(4 * np.pi * W) + s2 * np.sin(4 * np.pi * W))
+    a = list(warp) + [0.0] * (6 - len(warp))                     # (c1, s1, c2, s2[, c3, s3])
+    dens = np.exp(sum(a[2 * k] * np.cos(2 * np.pi * (k + 1) * W) + a[2 * k + 1] * np.sin(2 * np.pi * (k + 1) * W) for k in range(3)))
     cum = np.r_[0.0, np.cumsum((dens[1:] + dens[:-1]) / 2)]; cum /= cum[-1]
     return lambda w: np.interp(w, cum, W)        # equal steps in rib count -> positions where the density puts them
 

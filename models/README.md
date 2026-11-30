@@ -20,6 +20,9 @@ Every model folder: `MODEL.md` (definition, hypothesis, conclusions), `PROGRESS.
 
 | M12 | `M12_spline_fitted` | M03 with the custom spline r_mults fitted (control for M11) | **2** (0.820) | 19/19 · 16/19 | kernel v5 |
 
+| M13 | `M13_rhino_ribdrift` | M11 + rib drift (line fit step 5) | rejected | — | the drift put ribs on the wrong drawn lines (traced ribs 1.72 mm) |
+| M14 | `M14_rhino_ribspacing` | M11 + 23 arc ribs with a spacing profile around the lobe (line fit step 7) | candidate | 18/19 · 19/19 · rib lines 49.6 % (M11 34.8 %) | Fusion build F4 pending |
+
 Results: `judge/RESULTS.md`, local page `judge/results.html`.
 
 Quick start for a model folder:
