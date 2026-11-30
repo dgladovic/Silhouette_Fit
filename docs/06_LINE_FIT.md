@@ -44,6 +44,14 @@ overlap or hide each other where the surface turns away; they carry no type info
 
 | 8 variable apex height H(z) (4 knots, radius compensated) | H = 1.70 / 2.25 / 2.05 / 1.19 mm at z 0/63/127/190: 9-zone mean 49.9 → 51.8 % (mostly top-band sides). **Not adopted** (user 2026-12-01: not worth 4 parameters + a build) |
 
+| Quality bar (user 2026-12-01) | first ≥ 90 %, then lowered to **≥ 80 %** front rib lines; ceiling test: metric reaches 100 % against a synthetic drawing of the model itself, but 0.05 rib (0.2°) error → 70 %, 0.1 rib → 34 % |
+| 9 waist corrections (local twist + v/s) | 49.9 → 50.6 % (all starts agree): no local waist fix |
+| Calibration check | front canvas calibration is exactly optimal (±0.15 mm / ±0.2 % scale only lose) |
+| 10 full-height twist correction (knots every 19 mm) | 49.9 → 51.7 % (corrections ≤ 0.5°) |
+| Gap alternation | drawing alternates like triangle ribs (0.42/0.41/0.69 vs model 0.46/0.42/0.79): valley + ridge reading confirmed |
+| **Two-sided check** | recall-only 'contained' never penalised extra model lines. New: precision + **F1**. M14: recall 49.6, precision 52.1, **F1 50.8 %**. N re-test with F1: **23 clearly best** (50.5 vs 41–42 for 22/24) |
+| Assessment | every lever plateaus at ≈ 51 %; consistent with the traced-rib error 0.31 mm. 80 % at 0.3 mm needs ≈ 0.15 mm mean rib error, at/below the reference's resolution (JPEG, 0.144 mm/px, 0.44 mm lines, tracer spread 0.25 mm). Proposal: F1 as the official check at 0.3 and 0.5 mm, bar 80 % F1 at 0.5 mm; joint fit; better (vector / high-res) reference for the strict level |
+
 ## Next (2026-12-01)
 Step 7: **no drift**; richer rib-spacing profile around the lobe (2–3 smooth terms, asymmetric allowed) + phase + H; front lines
 with 9 equally weighted zones = objective; traced-rib check (≈ M11), 3/4 lines (boundary) and outlines = guards.

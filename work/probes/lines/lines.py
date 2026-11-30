@@ -160,8 +160,10 @@ def metric(R, D, contained_mm=0.3):
                         model_to_drawn=float(d_md[b].mean()) if b.any() else None,
                         contained=float(np.mean(d_dm[a] <= contained_mm) * 100) if a.any() else None, n=int(a.sum())))
     ok = np.isfinite(dz)
-    tot = dict(drawn_to_model=float(d_dm[ok].mean()), model_to_drawn=float(d_md.mean()),
-               contained=float(np.mean(d_dm[ok] <= contained_mm) * 100))
+    rec = float(np.mean(d_dm[ok] <= contained_mm) * 100)                 # recall: drawn lines with a model line nearby
+    prec = float(np.mean(d_md <= contained_mm) * 100)                    # precision: model lines with a drawn line nearby
+    tot = dict(drawn_to_model=float(d_dm[ok].mean()), model_to_drawn=float(d_md.mean()), contained=rec,
+               precision=prec, f1=float(2 * rec * prec / (rec + prec)) if rec + prec > 0 else 0.0)
     return dict(seg=seg, tot=tot, mlines=mlines, dt_model=dt_model)
 
 

@@ -194,3 +194,6 @@ The 3/4 camera calibration had been stopping early in every model. Fixed (multi-
 
 ## 2026-12-01 — M14 is the active model
 User switched from M11 to M14 (M11 shape + 23 arc ribs with a spacing profile, no drift). Front 18/19, 3/4 19/19, traced ribs 0.31 mm, front rib lines 49.6 % within 0.3 mm (M11 34.8 %), Fusion F4-1 within 0.012 mm. H(z) tested and not adopted. Next: waist "drift and come back" spots.
+
+## 2026-12-01 — quality checks re-evaluated
+Rib-line check made two-sided (recall + precision → F1); M14 F1 50.8 % at 0.3 mm. All levers plateau at ≈ 51 % (waist, twist, rib height, calibration). Proposal to user: bar = 80 % F1 at 0.5 mm (≈ line width), joint fit, better reference for the strict 0.3 mm level. See docs/06.
