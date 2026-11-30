@@ -20,3 +20,6 @@
 - one-knot sweep: bottom and top prefer lower H, middle about 2.0-2.3
 - fit H(z) at z 0/63/127/190 = 1.70 / 2.25 / 2.05 / 1.19 mm: 9-zone mean 49.9 -> 51.8 %, mostly the top band (sides 45.6 -> 53.5, middle 52.9 -> 57.5); top centre 47.3 -> 43.9
 - 3/4 lines 55.3 -> 56.0 %, outlines unchanged; not applied yet (needs kernel H(z))
+
+### 2026-11-30 23:35 — decision: variable rib height H(z) not adopted (user) (kernel v6)
+- gain +1.9 points (9-zone mean 49.9 -> 51.8 %) judged not worth 4 extra parameters and another Fusion build; constant H 2.032 mm stays
