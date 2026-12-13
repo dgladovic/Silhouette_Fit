@@ -41,24 +41,26 @@ def visible_lookup(P, col, C, cx):
     return out
 
 
-res = {}
-for z0 in range(5, 190, 10):
-    rows = np.nonzero((zr >= z0 - 1.5) & (zr < z0 + 1.5))[0]; d2 = {}
-    for r in rows[::2]:
-        P, col, C = coords(float(zr[r]))
-        cc = np.nonzero(D['mask'][r])[0]; a, b = cc.min() + 6, cc.max() - 6; mid, hw = 0.5 * (a + b), 0.5 * (b - a)
-        lo, hi = int(mid - 0.7 * hw), int(mid + 0.7 * hw)
-        idx = np.nonzero(D['dark'][r, lo:hi])[0]
-        if len(idx) < 4: continue
-        br = np.nonzero(np.diff(idx) > LC.GAP + 1)[0]; cen = lo + 0.5 * (np.r_[idx[0], idx[br + 1]] + np.r_[idx[br], idx[-1]])
-        vc = visible_lookup(P, col, C, cen)
-        for k, v in vc.items():
-            dd = np.abs(v[2:] - v[:-2]); dd = np.where(dd > 46, 92 - dd, dd)
-            d2.setdefault(k, []).extend(list(dd[np.isfinite(dd)]))
-    out = []
-    for k, v in d2.items():
-        v = np.array(v); med = np.median(v); keep = v < 2 * med; v = v[keep]; med = np.median(v)
-        out.append((k, med, np.median(np.abs(v - med)) / med))
-    res[z0] = out
-    print(f"z {z0:3d}: " + '  '.join(f"{k:7s} spacing {m:4.2f} rib spread {s*100:4.1f} %" for k, m, s in out), flush=True)
-print("\nmean spread over heights: " + '  '.join(f"{k} {np.mean([o[2] for z in res for o in res[z] if o[0] == k])*100:.1f} %" for k in ('arc', 'angle', 'm14', 'nurbs_u')))
+
+if __name__ == '__main__':
+    res = {}
+    for z0 in range(5, 190, 10):
+        rows = np.nonzero((zr >= z0 - 1.5) & (zr < z0 + 1.5))[0]; d2 = {}
+        for r in rows[::2]:
+            P, col, C = coords(float(zr[r]))
+            cc = np.nonzero(D['mask'][r])[0]; a, b = cc.min() + 6, cc.max() - 6; mid, hw = 0.5 * (a + b), 0.5 * (b - a)
+            lo, hi = int(mid - 0.7 * hw), int(mid + 0.7 * hw)
+            idx = np.nonzero(D['dark'][r, lo:hi])[0]
+            if len(idx) < 4: continue
+            br = np.nonzero(np.diff(idx) > LC.GAP + 1)[0]; cen = lo + 0.5 * (np.r_[idx[0], idx[br + 1]] + np.r_[idx[br], idx[-1]])
+            vc = visible_lookup(P, col, C, cen)
+            for k, v in vc.items():
+                dd = np.abs(v[2:] - v[:-2]); dd = np.where(dd > 46, 92 - dd, dd)
+                d2.setdefault(k, []).extend(list(dd[np.isfinite(dd)]))
+        out = []
+        for k, v in d2.items():
+            v = np.array(v); med = np.median(v); keep = v < 2 * med; v = v[keep]; med = np.median(v)
+            out.append((k, med, np.median(np.abs(v - med)) / med))
+        res[z0] = out
+        print(f"z {z0:3d}: " + '  '.join(f"{k:7s} spacing {m:4.2f} rib spread {s*100:4.1f} %" for k, m, s in out), flush=True)
+    print("\nmean spread over heights: " + '  '.join(f"{k} {np.mean([o[2] for z in res for o in res[z] if o[0] == k])*100:.1f} %" for k in ('arc', 'angle', 'm14', 'nurbs_u')))

@@ -64,3 +64,23 @@ def gate(Rr, D, V, central=CENTRAL):
     import cv2
     R2 = dict(Rr); R2['inner_img'] = cv2.dilate(np.asarray(Rr['inner_img'], np.uint8), np.ones((1, 3), np.uint8)) > 0
     return check(R2, D, V, central)
+
+
+def match(Rr, D, V, tol=0.7, central=0.7):
+    """correspondence: % of drawn line centres (rows, central part) with a model line centre within tol mm along the row;
+    total and per segment. Together with check() this is the first gate (count AND place)."""
+    H = D['mask'].shape[0]; zr = V['z_of_row'](np.arange(H)); seg = np.zeros((19, 2))
+    def cen(row):
+        idx = np.nonzero(row)[0]
+        if not len(idx): return np.zeros(0)
+        br = np.nonzero(np.diff(idx) > GAP + 1)[0]; return 0.5 * (np.r_[idx[0], idx[br + 1]] + np.r_[idx[br], idx[-1]])
+    for r in range(0, H, 3):
+        if not np.isfinite(zr[r]) or not 0 <= zr[r] < 190: continue
+        cc = np.nonzero(D['mask'][r])[0]
+        if len(cc) < 4 * MARGIN: continue
+        a, b = cc.min() + MARGIN, cc.max() - MARGIN; mid, hw = 0.5 * (a + b), 0.5 * (b - a); lo, hi = int(mid - central * hw), int(mid + central * hw)
+        d, m = cen(D['dark'][r, lo:hi]), cen(np.asarray(Rr['inner_img'])[r, lo:hi])
+        if not len(d): continue
+        h = (np.min(np.abs(d[:, None] - m[None, :]), 1) * V['mm_per_px'] <= tol) if len(m) else np.zeros(len(d), bool)
+        seg[int(zr[r] // 10)] += (h.sum(), len(d))
+    return dict(total=float(seg[:, 0].sum() / seg[:, 1].sum() * 100), seg=list(seg[:, 0] / np.maximum(seg[:, 1], 1) * 100))

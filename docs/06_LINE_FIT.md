@@ -234,3 +234,13 @@ edges), local bulges, twist not smooth. → M15b:
   match 58.0 % (warp fitted together with drift / phase). The warp is a small tweak of equal arc. **Placement over the lobes
   does NOT explain the bottom / top mismatch** (corrects the previous bullet's hypothesis). Remaining candidates: rib drift /
   phase along the height at bottom / top, and partial pair merging (≈ 10 %).
+- **Drift measured from the drawing** (`drift_map.py`): drawn and model line centres back-projected to equal-arc rib units,
+  first-harmonic phase per 10 mm x 4-rib cell, drawn − model. First version compared drawn lines (incl. contours) with model
+  GROOVE lines only → an apparent half-rib shift at the top (S18/S19 median −25/−28 %) = artefact of the contours.
+  With model contours included: medians ≈ 0 at all heights (S16–S19: −1, 0, −1, −9 %); what is left are scattered cells off by
+  ±0.35–0.5 rib (local half-rib aliasing) at the bottom (ribs 56, 76–80) and top. Drawn coherence R 0.5–0.6 at bottom / top,
+  0.3–0.4 at the waist (evenly spaced pairs → phase unreliable there).
+- **Applying the map to the field** (`apply_drift.py`, smoothed, `eval_field.py`, pen 1.46): sign confirmed (−1: F1 75.7);
+  full map: count 68 %, match 78.5 %, front F1 79.1, 3/4 76.7 (from 66 / 79.8 / 81.8 / 75.0) — better S05–S07, S17–S18 and 3/4,
+  worse at the waist; only cells with R ≥ 0.45: count 67 %, match 79.0, F1 79.8, 3/4 76.6. **Not a net front gain**: the cell
+  corrections are too coarse; drift alone does not explain the bottom / top. Remaining open.
