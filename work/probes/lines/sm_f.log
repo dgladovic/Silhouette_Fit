@@ -1,0 +1,12 @@
+start: front F1 76.8  3/4 F1 74.9
+ it  0 lam 0.80: front F1 78.5 (rec 78.9 prec 78.2)  3/4 F1 75.7  GW 0.12..0.55 d34 +0.261  |upd| 0.017  kept
+ it  1 lam 0.80: front F1 74.6 (rec 74.5 prec 74.7)  3/4 F1 76.4  GW 0.13..0.55 d34 +0.257  |upd| 0.017  rejected
+ it  2 lam 0.40: front F1 75.8 (rec 75.8 prec 75.9)  3/4 F1 76.1  GW 0.13..0.55 d34 +0.259  |upd| 0.017  rejected
+ it  3 lam 0.20: front F1 78.5 (rec 79.1 prec 77.9)  3/4 F1 76.1  GW 0.13..0.55 d34 +0.260  |upd| 0.017  kept
+ it  4 lam 0.20: front F1 75.9 (rec 75.9 prec 76.0)  3/4 F1 76.1  GW 0.13..0.55 d34 +0.259  |upd| 0.017  rejected
+ it  5 lam 0.10: front F1 77.2 (rec 77.4 prec 77.0)  3/4 F1 76.0  GW 0.13..0.55 d34 +0.259  |upd| 0.017  rejected
+
+result: front F1@0.5 78.5 (recall 79.1, precision 77.9);  3/4 F1@0.6 76.1
+front recall per segment S01..S19: 72 69 71 74 73 76 79 86 86 82 85 87 82 82 80 85 84 76 79
+front F1@0.3 62.7
+done in 34 s

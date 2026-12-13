@@ -164,3 +164,42 @@ points to the nearest groove line, cell medians, Gaussian smoothing), FRONT driv
   unseen blocks recall **80.5 %**, F1 79.1 % -> the bar holds on data the fit never saw.
 - **Candidate M15** (`models/M15_groove_field`, `work/candidates/20261213-1534_M15_groove_field`): as built 85.0 / 74.6 / 73.7 %.
   Front better in all 19 segments; 3/4 worse in S14 (84 -> 67) and S19 (86 -> 81).
+
+## 2026-12-13 (evening) — Fusion build F5-1, M15b smoothness, LINE COUNT = FIRST CHECK
+
+**Rule (user):** for every method or fit, the first check is that the number of lines seen in the FRONT matches the drawing,
+per height. Only then F1 / 3/4 / outline. Tool: `work/probes/lines/line_count.py` (rows of the front view, central 70 % of the
+half width, runs closer than 3 px merged, model lines dilated to 3 px = drawn line width, median 3 px).
+
+**F5-1 (user build of M15):** outline = model (≤ 0.06 mm). Seen: too many lines in the valleys (straight wall + crest = shoulder
+edges), local bulges, twist not smooth. → M15b:
+- smooth tooth: the piecewise profile convolved with a Gaussian (σ 0.06 rib), `rounded.py` `sigma` / `smooth_h`, power remap for
+  the local groove width. Cost on the M15 layout: front F1 85.0 → 84.7, 3/4 73.7 → 73.6.
+- smooth layout: C² field (`smoothfield.py`, periodic cubic in u, cubic in z) + regulariser in the ICP (`ICP_INTERP=cubic`,
+  `ICP_REG=lz,lu,smax`, `ICP_SIGMA`). Smoothing AFTER the fit kills the front (λ 0.3: 72 %); inside the fit:
+  best `ICP_REG=0.1,0.01,0.25` (icp_field_sm_e): front 84.4 (@0.3 72.0), 3/4 75.1, rib bend p99/max 0.020/0.025 mm/mm²
+  (M14 0.019, M15 0.045/0.132), tooth width 0.72–1.30 × M14 (M15 0.49–1.44). Penalising variation AROUND the lamp (lu) costs
+  the front most; along z costs ~nothing. Tooth height ∝ width does not reduce the apex stand-out (dropped).
+- local 3/4 repair under the smoothness limits (`s14_smooth.py`): 3/4 S14 69 → 76, S19 81 → 84, front 84.4 → 84.8.
+
+**Line count (front, central 70 %, model 3 px), drawn / model per segment:**
+- M14: +3.8 lines per row, 21 % of rows within ±1. M15: +1.7, 51 % (S04–S07 +2..4, S15 +5, S19 +7 too many; S09–S13 match).
+- Split: groove-edge lines alone match the lower half but are too FEW at the top (S19 28 vs 32); contour lines (rib hiding
+  the next rib) add 10–20 per row near the bottom and top → too many. Dropping a groove line within 1.75 mm of a contour
+  (artist draws one line there): count +0.5, 54 % within ±1, F1 83.5; still +4 in S06–S08 and +7 in S19.
+- So the line count is NOT matched yet by any model: this is now the first problem to solve.
+- **Drawn lines per visible rib** (`lines_per_rib.py`, central 70 %): S01–S07 ≈ 1.4, S08 1.7, **S09–S12 2.0** (the pair),
+  S13 1.8, S14 1.5, S15–S18 ≈ 1.3, **S19 1.0**. The drawn count stays 37–46 per row while the ribs crossed go 19 (waist) → 31
+  (bottom / top): where ribs look narrow, the groove pair is drawn as ONE line.
+- **Pen-merge hypothesis** (`pen_merge.py`, M15 layout, no refit): model groove lines closer than d px in a row → one line.
+  d 10 px (1.46 mm): count +0.54, rows within ±1 64 % (from 51), front F1 85.8 (from 85.0). Still wrong: S15 +5, S19 +5,
+  S02 −2. Next: refit the layout WITH the merge rule, line count as the gate, then smoothness / 3/4.
+- **Refit with the pen rule** (`icp_field.py` `ICP_PEN_MM=1.46`, count gate in the score `ICP_WCOUNT=1`, start
+  icp_field_sm_e_rep = smooth fit + 3/4 repair; result icp_field_pen146.json): line count rows within ±1 **66 %** (M15 51 %),
+  mean diff +0.01; front F1 81.8 (@0.3 66.7), 3/4 75.0. The ICP hardly moves (1 step kept): the layout already sits where the
+  lines are; what is left is which lines exist. Per segment rows ok: 37 43 62 99 88 69 75 56 57 99 100 100 68 53 **4** 57 78 50 61.
+- Pen rule on ALL lines (contours too): worse (57 %). Pen width 1.46 mm is the best (1.0: 52 %, 1.75: 46 %).
+- **S15** (z 145 row): groove lines match the drawing line for line (38 vs 39, positions within a few px); the extra 5 are
+  contour lines in the middle of the row, between groove lines, where the drawing has none. A higher contour threshold
+  (ds_thr 0.5 rib) fixes S14/S15 (90 / 69 %) but breaks S16–S18 (16–24 %), where the drawn lines ARE contours. Not one global
+  setting; open question what decides where the artist draws a contour.

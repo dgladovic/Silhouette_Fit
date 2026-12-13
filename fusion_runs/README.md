@@ -76,3 +76,8 @@ First run: report any API error message; the script is new and untested in Fusio
 | F4-1 | `Silhouette_Fit/models/M14_rhino_ribspacing/fusion/M14` (30 sections, 23 teeth per quarter, exact tooth points embedded) | DumpCanvas; then `InsertCanvases` to compare by eye | `fusion_runs/F4-1_M14.txt` |
 New empty design. The script is 166 kB (the tooth table); first build of the embedded-teeth branch.
 | F4-1 | 2026-12-01 | — | M14 build (embedded teeth) vs kernel: outline mean 0.003 / max 0.012 mm, 23 bodies. maxX rows at z 80/100 = quarter cut edge (as before). |
+
+## F5 — build M15 candidate (manual)
+| Run | Date | Notes |
+|---|---|---|
+| F5-1 | 2026-12-13 | `models/M15_groove_field/fusion/M15`, 92/92 bodies. Outline = model (max radius diff ≤ 0.06 mm). User: profile promising, too many valley lines, local bulges, twist not smooth → smoothness rework (see models/M15_groove_field/PROGRESS.md). |

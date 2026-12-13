@@ -16,6 +16,7 @@ metric as lines.metric can be computed (metric(...) below, same definitions: rec
 line, precision = model line pixels within d of a dark drawn pixel, F1).
 """
 import os, sys, copy, numpy as np, cv2
+from scipy.ndimage import gaussian_filter1d
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import lines as L, geometry as G
 
@@ -27,12 +28,15 @@ def profile(prof):
     """t samples (0..1) and normalised heights h(t); crease t values by kind."""
     g, hs, p, M = prof['g'], prof['hs'], prof['p'], int(prof.get('M', 6))
     w = g / 2
-    tg = np.linspace(0.0, w, 3)[:-1] if w > 0 else np.zeros(0)
+    sig = float(prof.get('sigma', 0.0))                      # >0: smooth tooth (corners of the piecewise profile rounded)
+    tg = np.linspace(0.0, w, 5 if sig > 0 else 3)[:-1] if w > 0 else np.zeros(0)
     tc = w + (0.5 - w) * (1 - np.cos(np.linspace(0, np.pi / 2, M + 1)))      # denser near the crest top
     t_half = np.r_[tg, tc]
     h_half = np.where(t_half < w, hs * t_half / max(w, 1e-9), 0.0)
     u = np.clip((0.5 - t_half) / (0.5 - w), 0, 1)
     h_half = np.where(t_half >= w, hs + (1 - hs) * (1 - u ** p), h_half)
+    if sig > 0:
+        h_half = smooth_h(t_half, w, hs, p, sig)
     t = np.r_[t_half, 1 - t_half[::-1][1:]]
     h = np.r_[h_half, h_half[::-1][1:]]
     cr = dict(bottom=[0.0], shoulder=([w, 1 - w] if w > 0 else []), ridge=([0.5] if p <= 1.0 + 1e-9 else []))
@@ -40,6 +44,29 @@ def profile(prof):
         tl = [float(x) % 1.0 for x in prof['tlines']]
         tn = np.unique(np.r_[t, tl]); h = np.interp(tn, t, h); t = tn; cr['tlines'] = tl
     return t, h, cr
+
+
+def piece_h(t, w, hs, p):
+    """piecewise reference profile (straight groove wall to the shoulder, round crest), t in [0, 1], symmetric."""
+    tt = np.minimum(t % 1.0, 1 - t % 1.0)
+    u = np.clip((0.5 - tt) / (0.5 - w), 0, 1)
+    return np.where(tt < w, hs * tt / max(w, 1e-9), hs + (1 - hs) * (1 - u ** p))
+
+
+def smooth_h(t, w, hs, p, sig):
+    """smooth tooth: the piecewise profile convolved (periodic, period 1 rib) with a Gaussian of width sig (rib units),
+    renormalised to 0..1. C-infinity, flat at the valley and at the crest, rounded rims; max curvature stays near t = w."""
+    tf = np.arange(2000) / 2000.0
+    hf = gaussian_filter1d(piece_h(tf, w, hs, p), sig * 2000, mode='wrap')
+    hf = (hf - hf.min()) / (hf.max() - hf.min())
+    return np.interp(np.asarray(t) % 1.0, np.r_[tf, 1.0], np.r_[hf, hf[0]])
+
+
+def remap_power(t, w0, w):
+    """smooth monotone remap of the across-rib coordinate moving t = w0 to w (per tooth), symmetric about 0.5."""
+    gam = np.log(2 * w) / np.log(2 * w0)
+    tt = np.minimum(t, 1 - t); loc = 0.5 * (2 * tt) ** gam
+    return np.where(t <= 0.5, loc, 1 - loc)
 
 
 def surface(shape, st, prof, Z, phase=0.0, teeth=None):
@@ -65,8 +92,11 @@ def surface(shape, st, prof, Z, phase=0.0, teeth=None):
     if prof.get('gmap') is not None:                         # local groove width per (z, rib): remap t, keep h per sample
         w0 = prof['g'] / 2; w = (np.asarray(prof['gmap']) / 2)[..., None]
         tt = np.minimum(t, 1 - t)[None, None, :]
-        loc = np.where(tt <= w0, tt * w / w0, w + (tt - w0) * (0.5 - w) / (0.5 - w0))
-        T = np.where(t[None, None, :] <= 0.5, loc, 1 - loc)
+        if prof.get('sigma'):
+            T = remap_power(t[None, None, :], w0, w)
+        else:
+            loc = np.where(tt <= w0, tt * w / w0, w + (tt - w0) * (0.5 - w) / (0.5 - w0))
+            T = np.where(t[None, None, :] <= 0.5, loc, 1 - loc)
     nrm = (ap - 0.5 * (p1 + p2)) * prof.get('Hrel', 1.0)
     xy = p1[:, :, None] + T[..., None] * (p2 - p1)[:, :, None] + h[None, None, :, None] * nrm[:, :, None]
     P = np.concatenate([xy, np.broadcast_to(Z[:, None, None, None], xy.shape[:-1] + (1,))], -1)
