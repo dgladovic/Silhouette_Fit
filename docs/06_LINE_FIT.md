@@ -203,3 +203,13 @@ edges), local bulges, twist not smooth. → M15b:
   contour lines in the middle of the row, between groove lines, where the drawing has none. A higher contour threshold
   (ds_thr 0.5 rib) fixes S14/S15 (90 / 69 %) but breaks S16–S18 (16–24 %), where the drawn lines ARE contours. Not one global
   setting; open question what decides where the artist draws a contour.
+- **Step 1, which contours does the artist draw** (`contour_study.py`, `contour_facing.py`, front, contour px > 0.7 mm from a
+  groove line): not decided by hidden jump or row position alone (those are proxies), but by **surface facing** at the
+  occluding rib: facing < 0.4 → ~100 % drawn, 0.4–0.7 → ~50 %, ≥ 0.7 → 5–14 %, whatever the jump. Line inventory per segment
+  (`line_inventory.py`, rows, match ≤ 0.7 mm along the row): drawn contours have median facing 0.2–0.5, extra ones 0.55–0.7
+  in every segment → contour rule **facing < ~0.6** (`contour_facing_rule.py`: S14/S15 rows ok 90/81 %).
+- But a rule on contours alone cannot pass the count in S16–S18: there the **groove lines are misplaced** (S17: 742 groove
+  lines on drawn lines, 405 extra; 23–28 % of drawn lines unexplained), and the contours were standing in for them. Same at the
+  bottom S01–S03 (36–37 % of drawn lines unexplained, 560–660 extra groove lines). The waist S09–S15 is fine (4–12 % missed).
+  The line count alone can pass with lines in the wrong place → the first check should be **count AND correspondence**
+  (inventory: % of drawn lines with a model line within 0.7 mm along the row, per segment).
