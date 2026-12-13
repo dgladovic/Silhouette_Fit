@@ -223,3 +223,14 @@ edges), local bulges, twist not smooth. → M15b:
   a row (z 165: 4.8–6.6 mm; z 15: 5.0–6.1 mm), the drawn spacing much less → the model's rib distribution over the lobes does
   not match the drawing at the bottom / top. The tooth-width limit 0.75–1.25 (smoothness) also stops the layout correcting it.
   The pen-merge rule rested on the inflated number; keep it only if it still helps once the layout is right.
+- **Rib placement rule** (`place_rule.py`; the lamp was made in Grasshopper): drawn line centres in front rows back-projected
+  onto the visible part of the model cross-section at that height, positions expressed in each rule's coordinate; every 2nd
+  line = 1 rib; spread (MAD / median) of that spacing along the row:
+  equal ARC LENGTH (GH Divide Curve) 2–3 % at the waist, 7–11 % at bottom / top, best at EVERY height; M14's warp just behind
+  (2.6–14 %); equal NURBS u (GH Divide Domain) 5–25 %; equal angle (polar array) 9–26 %. → the ribs were most likely placed with
+  Divide Curve. Median spacing of 2 lines = 1.00–1.04 rib at the waist, 1.09–1.13 at bottom / top, 1.8 at z 185: up there a
+  growing share of groove pairs is drawn as ONE line (≈ 10 % at bottom / top, most of them at the very top).
+- Fit check without field (`arc_vs_warp.py`, phase scan, smooth groove ribs): equal arc F1 54.0, match 50.5 % vs M14 warp F1 60.0,
+  match 58.0 % (warp fitted together with drift / phase). The warp is a small tweak of equal arc. **Placement over the lobes
+  does NOT explain the bottom / top mismatch** (corrects the previous bullet's hypothesis). Remaining candidates: rib drift /
+  phase along the height at bottom / top, and partial pair merging (≈ 10 %).
