@@ -36,17 +36,26 @@ def profile(prof):
     t = np.r_[t_half, 1 - t_half[::-1][1:]]
     h = np.r_[h_half, h_half[::-1][1:]]
     cr = dict(bottom=[0.0], shoulder=([w, 1 - w] if w > 0 else []), ridge=([0.5] if p <= 1.0 + 1e-9 else []))
+    if prof.get('tlines'):                                   # free line positions across the rib (drawn as creases)
+        tl = [float(x) % 1.0 for x in prof['tlines']]
+        tn = np.unique(np.r_[t, tl]); h = np.interp(tn, t, h); t = tn; cr['tlines'] = tl
     return t, h, cr
 
 
 def surface(shape, st, prof, Z, phase=0.0):
     """(nz, R, nt, 3) world points of the whole surface (R = 4N ribs), plus the profile."""
-    sh = shape
-    if phase:
-        f = shape.rib_phase
-        sh = copy.copy(shape); sh.rib_phase = lambda z, f=f: f(z) + phase
-    Q = G.points(sh, Z, st, built=True)
-    A = np.concatenate([Q @ G.QROT[q].T for q in range(4)], axis=1)              # (nz, R, 7, 2)
+    def shifted(ph):
+        if not callable(ph) and not ph:
+            return shape
+        f = shape.rib_phase; sh = copy.copy(shape)
+        sh.rib_phase = (lambda z, f=f: f(z) + ph(z)) if callable(ph) else (lambda z, f=f: f(z) + ph)
+        return sh
+    phs = list(phase) if isinstance(phase, (list, tuple)) else [phase] * 4          # one phase per quarter allowed
+    cache = {}
+    for q in range(4):
+        key = id(phs[q]) if callable(phs[q]) else phs[q]
+        if key not in cache: cache[key] = G.points(shifted(phs[q]), Z, st, built=True)
+    A = np.concatenate([cache[id(phs[q]) if callable(phs[q]) else phs[q]] @ G.QROT[q].T for q in range(4)], axis=1)   # (nz, R, 7, 2)
     p1, p2, ap = A[:, :, 0], A[:, :, 5], A[:, :, 6]
     t, h, cr = profile(prof)
     nrm = (ap - 0.5 * (p1 + p2)) * prof.get('Hrel', 1.0)
@@ -92,7 +101,7 @@ def render(shape, st, view, cam, prof, V=None, phase=0.0):
     cimg = np.zeros((HK, WK), np.uint8)
     for kind in prof.get('creases', ()):
         for tc in cr.get(kind, []):
-            j = int(np.argmin(np.abs(t - tc)))
+            j = int(np.argmin(np.abs(t - tc)))                       # exact: tlines are inserted in t
             pts3 = P[:, :, j]                                                    # (nz, R, 3)
             uvl = V['proj'](pts3) * K                                            # (nz, R, 2)
             c = np.clip(np.round(uvl).astype(int), 0, [WK - 1, HK - 1])

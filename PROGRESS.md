@@ -200,3 +200,6 @@ Rib-line check made two-sided (recall + precision → F1); M14 F1 50.8 % at 0.3 
 
 - 2026-12-01 (late): rounded-rib line renderer (`work/probes/lines/rounded.py`) + profile x phase scan (`scan_rounded.py`).
   Hypothesis not confirmed in its first form (no single phase for both views, front not above sharp). Details docs/06. Active model unchanged (M14).
+
+- 2026-12-13: rib map in model coordinates -> real rib drift (~0.67 rib over the height, upper half), drawn lines are groove
+  PAIRS (~0.25 rib apart), quarters not identical. Pair model joint fit: front F1@0.5 67.8 %, 3/4 76.4 %. Details docs/06. Active model unchanged (M14).

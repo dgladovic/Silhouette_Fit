@@ -91,3 +91,22 @@ GPU: not needed so far (render + metric ≈ 0.8 s; fits run in parallel processe
 - Conclusion so far: a rounded profile with this line set does NOT give one phase for both views and does not lift the front.
   Open: (a) why the 3/4 prefers a ~0.4-0.6 rib shift (valley/ridge swap? 3/4 camera rib-level registration?);
   (b) finer profile families (asymmetric crest, groove offset from the valley); (c) ideas 2-4 in the list above.
+
+## 2026-12-13 — rib map: drift is real, lines come in groove PAIRS, quarters differ
+Scripts in `work/probes/lines/`: `diag34.py`, `quarter_phase.py`, `ribmap.py` (+ `ribmap_q*.png`), `slopes.py`,
+`drift_test.py`, `pair_quarter.py`, `pair_fit.py` (+ `pair_fit.json`). `rounded.py` now takes free line positions
+(`tlines`) and one phase per quarter.
+1. **Rib map** (drawn line points in M14 surface coordinates, rib index x z): the drawn lines are smooth curves SLANTED
+   against the model ribs. Both views agree in the upper half: about -0.3 to -0.9 rib / 100 mm, ~0 below z 30;
+   integrated D(z) = 0, -0.015, -0.105, -0.195, -0.30, -0.465, -0.615, -0.665 rib at z 0, 30, …, 180, 190.
+   With D(z) applied the map lines are vertical (slope -0.4 -> ~0). The earlier "no drift" (M13) was hidden by rib identity.
+2. **About 2 drawn lines per rib in both views (1.8–2.2), but close together** (~0.2–0.3 rib apart, then a wide empty gap) = the
+   two edges of a narrow groove, crest without a line (photo 2). The model's valley + ridge lines are 0.5 apart -> can hit
+   only one of each pair -> the ~50–65 % plateau.
+3. With drift + pair lines, the best phase per quarter is **consistent over height**, and the quarter-to-quarter step agrees
+   in both views (q1 -> q2 ≈ 0.65 rib) -> **the 4 quarters are not identical copies** (geometric, both views agree).
+   A constant 3/4-only offset of ~0.24–0.32 rib (~1–1.25° lamp rotation in the 3/4 camera) remains.
+4. **Joint fit** (`pair_fit.py`: 4 quarter phases, drift scale a, pair width g, 3/4 offset d34; M14 surface unchanged):
+   front F1@0.5 63.4 -> **67.8 %**, 3/4 F1@0.6 59.4 -> **76.4 %** (a 1.06, g 0.29, d34 0.32, phases -0.33/-0.47/+0.10/-0.10).
+   Not yet 80 % on the front. Open: d34 conflicts with the "3/4 camera fixed" decision (needs the user's call);
+   per-quarter (non-4-fold) ribs mean Fusion would have to build all 4 quarters.
