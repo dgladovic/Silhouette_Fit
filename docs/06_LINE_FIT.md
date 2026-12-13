@@ -322,7 +322,65 @@ edges), local bulges, twist not smooth. → M15b:
 - **Trace-and-snap** (`snap_fit.py`): row-by-row line tracker (165 traced lines, 95.6 % of drawn points); each traced line
   assigned as a whole to one rib edge (majority), per-rib x 5 mm cells, no averaging across ribs. Without limits: match 91.9 %,
   count 73 %, F1 89.8 — but ribs broken (bend max 0.81, tooth width 0.06–1.95). With M16's smoothness after every step
-  (`SNAP_REG=0.3,0,0.25`, icp_field_snap_r2.json): **match 90.0 %**, count 76 %, front F1 88.4, 3/4 74.7, bend max 0.022,
+  (icp_field_snap_r1.json; the run labels were swapped in the log — correction 2026-12-14): **match 90.0 %**, count 76 %, front F1 88.4, 3/4 74.7, bend max 0.022,
   width 0.75–1.30. Match per segment 83 80 80 85 90 91 93 94 96 98 100 96 93 90 90 92 96 92 73.
   Remaining misses: 98 % on traced lines, 51 % within 0.7–1.0 mm, 39 % 1.0–1.5 mm — reachable, held back by the smoothness
   limits, mostly S01–S04 and S19.
+
+## 2026-12-14 — AXIS RULE (user): lines at the axis must be hit
+**Rule.** In an orthographic view the image column through the lamp axis (x = 0; = the silhouette midpoint per row, exact
+because the lamp is 180°-symmetric) shows the surface meridian facing the viewer: no foreshortening, no contour lines, no pen
+merging, no camera unknowns. Every drawn rib line crossing the axis must have a model line there, and vice versa. Gate
+order: (1) line count, (2) **axis hit**, (3) line match, then F1 / outline.
+- Measure: `work/probes/lines/axis_check.py FIELD.json` — drawn line centre points within ±3 mm of the axis -> PERPENDICULAR
+  distance to the nearest model line (hit <= 0.5 mm; along-row distance overstates it ~2x, the ribs cross the axis at a
+  steep slant); model lines in the band with no drawn line = extras. Front and 3/4 (3/4 height from the rendered z image).
+  Strip image: `axis_strip.py FIELD.json OUT.png [view]` (black drawn, red model, blue band; left = bottom third).
+- Why it matters: off the axis a model line can sit next to the WRONG drawn line and still count as a match. At the axis
+  M16 is half a rib out of phase at the bottom (S01–S03: red lines exactly between the black ones) although the line match
+  there was 65–75 %.
+
+| fit | front axis hit ≤0.5 | front S01–S03 | front S19 | 3/4 axis hit ≤0.5 | line match |
+|---|---|---|---|---|---|
+| M16 (icp_field_rules) | 73.5 % | 0 / 2 / 17 | 40 | 65.2 % | 83.1 % |
+| snap smooth (snap_r1) | 87.7 % | 51 / 35 / 66 | 67 | 63.6 % | 90.0 % |
+| snap smooth (snap_r2) | 88.1 % | 52 / 65 / 87 | 49 | 62.9 % | 89.0 % (count 78 %) |
+| snap no limits (snap1) | 90.2 % | 71 / 100 / 100 | 46 | 64.2 % | 91.9 % |
+
+3/4 axis weak in S07–S09 and S13–S16 for all fits (the snap fits the front only).
+- snap_fit.py now: `SNAP_AXW` (axis-band points weight), `SNAP_AXS` (score = match + AXS x axis hit), `SNAP_END=z_lo,z_hi,wfac,smaxfac`
+  (option 1, user 2026-12-14: smoothness relaxed only below z_lo / above z_hi — data weight and tooth-width limit ramp up to
+  wfac / smaxfac at z 0 / 190); smoothfield.regularize takes a per-height tooth-width limit.
+- What the axis shows at the bottom (`axis_zoom.py`, axis_zoom_bottom.png): NOT a phase error — at the axis the drawing has
+  ONE line per rib, the model draws BOTH groove edges ~1 mm apart with the drawn line between them. Off the axis the
+  foreshortened pair merges under the pen rule and "matches", so line count / match missed it. The drawing's bottom grooves
+  are narrower than the model's.
+- Runs from snap_r2 (`SNAP_REG=0.3,0,0.25`, axis weight 8, score = match + axis):
+  - B, axis rule only: no step accepted (axis 88.1 %) — the snap pulls one edge onto the drawn line, nothing closes the groove.
+  - A, + option 1 (`SNAP_END=40,165,8,2.5`): **front axis 91.9 %, S01–S12 all 100 %**; S13 81, S14 77, S15 86, S19 41.
+    Match 88.7 %, count 78 % (S01 48, S16 31, S19 50), F1 88.4 / 3/4 73.5, 3/4 axis 61.5 %; bend max 0.027, tooth width
+    0.49–1.46 (relaxed ends). icp_field_axisA.json.
+  - S13–S14 at the axis: drawn = close pairs, model pairs ~0.5 mm beside them (mid-height smoothness holds it); S19: model
+    lines half a spacing out of phase.
+  - C, from A (axis weight 20, score = match + 2 x axis, `SNAP_END=40,160,8,2.5`): stalls — front axis 92.0 % (S13 80,
+    S14 74, S15 85, S19 45), match 88.9 %, count 77 % (S01 55, S16 22, S19 44), F1 88.7 / 73.6, 3/4 axis 61.8 %, bend max
+    0.035, width 0.46–1.49. icp_field_axisC.json. The nearest-edge snap cannot close grooves or fix a half-spacing phase.
+- **Which edges does the drawing show? (Rhino Make2D draws only real edges + silhouettes; hidden lines removed; tangent
+  edges optional.)** Test with the same fields, line kinds switched (`ICP_CREASES`):
+  - groove RIM edges (2 per rib, current): count 76–78 %, match 89–90 %, front axis 88–92 %;
+  - VALLEY edge only (= a Make2D of the smooth M16 as built: the only true edge is where two teeth meet): count 0 %,
+    match 25 %, axis 16 % — rejected;
+  - valley + rims (3 per rib): count 4–6 % (one line per rib too many) — rejected.
+  -> the drawing's lines are edges at the groove rims, and there is NO edge at the groove bottom. The original surface is
+  creased (or split into surfaces) at the rims. A line can exist without being drawn only by occlusion (handled), the drawing
+  resolution merging close lines (pen rule), or hidden tangent edges (would remove BOTH rims, not one). One line per rib at
+  the bottom axis therefore = the two rims closer than the pen width -> step 1 (merged valley: narrow groove).
+  Note for Fusion: our build puts its only edge at the valley, the drawing has its edges at the rims.
+- snap_fit.py: `SNAP_MERGE=1` (a traced line on the valley centre is assigned to the valley; it moves the valley and closes
+  the groove to 0.7 x the pen-merge width), `SNAP_BANDS=z0,z1,wfac,smaxfac;...` (relaxed mid-height bands, 10 mm soft edges).
+- D (from A; MERGE + `SNAP_END=40,160,8,2.5` + `SNAP_BANDS=120,155,8,2.5`, axis weight 8): **front axis 93.9 %** (S01–S12 100,
+  S13 91, S14 85, S15 92, S16 98, S19 48), match 90.3 %, count 76 % (S01 75, S06 58, S07 37, S14 59, S16 46, S19 42),
+  F1 89.2 / 73.5, 3/4 axis 63.1 %; bend max 0.036, tooth width 0.42–1.57. icp_field_axisD.json.
+- E (from snap_r1; MERGE only, no relaxation): front axis 89.3 % (S01–S02 52 / 63 — merge alone does NOT fix the bottom; the
+  smoothness limits block it), **count 80 %** (best so far), match 89.6 %, F1 88.7 / 74.6, bend 0.022, width 0.75–1.30.
+  icp_field_axisE.json.

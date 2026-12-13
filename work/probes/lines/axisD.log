@@ -1,0 +1,14 @@
+start: MATCH 88.7 %  COUNT ok 78 %  AXIS 91.9 %  front F1 88.4
+ it  0 lam 1.00: MATCH 90.3 %  COUNT ok 78 %  AXIS 92.5 %  front F1 89.4  points used 87595  |upd| 0.017  kept  (26 s)
+ it  1 lam 1.00: MATCH 90.0 %  COUNT ok 74 %  AXIS 93.3 %  front F1 88.4  points used 87434  |upd| 0.017  rejected  (48 s)
+ it  2 lam 0.50: MATCH 90.4 %  COUNT ok 76 %  AXIS 93.5 %  front F1 89.2  points used 87434  |upd| 0.017  rejected  (68 s)
+ it  3 lam 0.25: MATCH 90.5 %  COUNT ok 77 %  AXIS 93.5 %  front F1 89.4  points used 87434  |upd| 0.017  kept  (89 s)
+ it  4 lam 0.25: MATCH 90.3 %  COUNT ok 76 %  AXIS 93.9 %  front F1 89.2  points used 89410  |upd| 0.017  kept  (115 s)
+ it  5 lam 0.25: MATCH 90.1 %  COUNT ok 77 %  AXIS 93.5 %  front F1 89.3  points used 88982  |upd| 0.016  rejected  (136 s)
+ it  6 lam 0.12: MATCH 90.1 %  COUNT ok 78 %  AXIS 93.7 %  front F1 89.2  points used 88982  |upd| 0.016  rejected  (157 s)
+AXIS 3/4 63.1 %
+END: MATCH 90.3 %  COUNT ok 76 %  front F1 89.2  3/4 F1 73.5
+match %/seg: 87 83 83 84 88 92 93 91 95 99 100 98 95 90 92 88 93 90 73
+AXIS front 93.9 %/seg: 100 100 100 100 100 100 100 100 100 100 100 100 91 85 92 98 100 98 48
+count ok/seg: 75 93 100 100 85 58 37 79 94 97 99 100 72 59 75 46 74 65 42
+smoothness: rib bend p99/max 0.019/0.036  tooth width 0.42..1.57  apex max 1.17

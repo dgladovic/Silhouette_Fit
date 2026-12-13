@@ -41,9 +41,9 @@ def regularize(A, lz, lu, smax=None, du=2.0, W=None, iters=30):
     Pz = Dz.T @ Dz; Pu = Du.T @ Du
     Mbig = np.diag(W.ravel()) + lz * np.kron(np.eye(nu), Pz) + lu * np.kron(Pu, np.eye(nz))
     X = np.linalg.solve(Mbig, (W * A).ravel()).reshape(nu, nz)
-    if smax:
+    if smax is not None and np.any(np.asarray(smax) > 0):        # smax: scalar or per height (nz,)
         for _ in range(iters):
-            dX = np.roll(X, -1, 0) - X; lim = smax * du
+            dX = np.roll(X, -1, 0) - X; lim = np.asarray(smax, float) * du
             ex = np.clip(dX, -lim, lim) - dX
             if np.abs(ex).max() < 1e-4: break
             X = X + 0.5 * (np.roll(ex, 1, 0) - ex)                   # move both ends of a too-steep pair halfway

@@ -44,38 +44,66 @@ COMP = TID[PR, PC]                                                             #
 ZP = V['z_of_row'](PR)
 import smoothfield as SF
 SREG = tuple(float(x) for x in os.environ['SNAP_REG'].split(',')) if os.environ.get('SNAP_REG') else None   # 'lz,lu,smax'
+# AXIS RULE (axis_check.py): drawn points within AX_BAND mm of the axis count AX_W times; score = match + AX_S * axis hit (<= 0.5 mm)
+AX_W = int(os.environ.get('SNAP_AXW', 1)); AX_S = float(os.environ.get('SNAP_AXS', 0.0)); AX_BAND = float(os.environ.get('AXIS_BAND', 3.0))
+_mid = np.array([0.5 * (np.nonzero(D['mask'][r])[0].min() + np.nonzero(D['mask'][r])[0].max()) if D['mask'][r].any() else np.nan for r in range(D['mask'].shape[0])])
+AXP = np.abs(PC - _mid[PR]) * V['mm_per_px'] <= AX_BAND                       # drawn points in the axis band
+# OPTION 1 (user 2026-12-14): smoothness relaxed only towards the bottom / top: SNAP_END='z_lo,z_hi,wfac,smaxfac'
+END = tuple(float(x) for x in os.environ['SNAP_END'].split(',')) if os.environ.get('SNAP_END') else None
+BANDS = [tuple(float(x) for x in b.split(',')) for b in os.environ.get('SNAP_BANDS', '').split(';') if b]
 CNT_TOL = float(os.environ.get('SNAP_CNT_TOL', 2.0)); ITS = int(os.environ.get('SNAP_IT', 12)); MAXR = float(os.environ.get('SNAP_MAXR', 0.45))
 
 
+MERGE = os.environ.get('SNAP_MERGE', '0') == '1'      # step 1: a drawn line on the valley CENTRE = both groove edges merged
+
+
 def assign(Rr, GW):
-    """per drawn point: residual (ribs) to the model line its whole traced line is assigned to, and which side (+1 / -1)."""
+    """per drawn point: residual (ribs) to the model line its whole traced line is assigned to, its kind (-1 / +1 groove edge,
+    0 = merged valley, only with SNAP_MERGE) and, for kind 0, the groove-width residual that closes the groove below the pen width."""
     rr = np.clip(PR * K, 0, Rr['sbuf'].shape[0] - 1); cc = np.clip(PC * K, 0, Rr['sbuf'].shape[1] - 1)
-    s = Rr['sbuf'][rr, cc].astype(float); ok = np.isfinite(s) & np.isfinite(ZP)
+    sb = Rr['sbuf']; s = sb[rr, cc].astype(float); ok = np.isfinite(s) & np.isfinite(ZP)
     gl = np.clip(IF.field_at(GW, np.nan_to_num(s), np.nan_to_num(ZP)), *IF.GWLIM)
-    v = np.round(s); cand = np.stack([v - gl / 2, v + gl / 2, v - 1 + gl / 2, v + 1 - gl / 2], 1)     # nearby lines (valley +- g/2)
-    side = np.array([-1, 1, 1, -1]); valley = np.stack([v, v, v - 1, v + 1], 1)
+    v = np.round(s); cand = [v - gl / 2, v + gl / 2, v - 1 + gl / 2, v + 1 - gl / 2]; side = [-1, 1, 1, -1]; valley = [v, v, v - 1, v + 1]
+    if MERGE: cand += [v]; side += [0]; valley += [v]
+    cand = np.stack(cand, 1); side = np.array(side); valley = np.stack(valley, 1)
     d = np.abs(cand - s[:, None]); j = np.argmin(d, 1); idx = np.arange(len(s))
-    line_id = (valley[idx, j].astype(int) % IF.R) * 2 + (side[j] > 0)
-    # majority line per traced component
-    best = {}
+    line_id = (valley[idx, j].astype(int) % IF.R) * 3 + (side[j] + 1)          # 0 = -edge, 1 = merged, 2 = +edge
+    best = {}                                                                  # majority line per traced component
     for comp in np.unique(COMP[ok & (COMP > 0)]):
         m = ok & (COMP == comp)
         ids, cnt = np.unique(line_id[m], return_counts=True)
         best[comp] = ids[np.argmax(cnt)] if cnt.max() >= 0.5 * m.sum() else -1
     tgt = np.array([best.get(c, -1) for c in COMP]); use = ok & (tgt >= 0)
-    vk = (tgt // 2).astype(float); sd = np.where(tgt % 2 == 1, 1.0, -1.0)
+    vk = (tgt // 3).astype(float); sd = (tgt % 3 - 1).astype(float)
     vk = vk + np.round((s - vk) / IF.R) * IF.R                                   # unwrap next to s
-    target_line = vk + sd * gl / 2
-    res = np.where(use, s - target_line, np.nan); use &= np.abs(res) < MAXR
-    return s[use], ZP[use], res[use], sd[use] > 0
+    res = np.where(use, s - (vk + sd * gl / 2), np.nan); use &= np.abs(res) < MAXR
+    # merged: groove width target = 0.7 x the width at which the pen merges the pair (image scale at this point)
+    dsdx = np.abs(sb[rr, np.clip(cc + K, 0, sb.shape[1] - 1)] - sb[rr, np.clip(cc - K, 0, sb.shape[1] - 1)]) / 2.0
+    gl_t = np.clip(0.7 * IF.PEN_MM / V['mm_per_px'] * np.where(np.abs(dsdx) > 2, np.nan, dsdx), *IF.GWLIM)
+    wres = np.where(sd == 0, np.minimum(np.nan_to_num(gl_t - gl, nan=0.0), 0.0), 0.0)   # only ever closes
+    rep = np.where(AXP[use], AX_W, 1)                                          # axis points repeated (weight)
+    R_ = lambda a: np.repeat(a[use], rep)
+    return R_(s), R_(ZP), R_(res), R_(sd), R_(wres)
 
 
-def updates(s, z, res, plus):
-    Mc, Wc = IF.cells(s, z, res)                                               # centre: both edges move the valley
-    Mp, Wp = IF.cells(s[plus], z[plus], res[plus]); Mm, Wm = IF.cells(s[~plus], z[~plus], res[~plus])
+def updates(s, z, res, kind, wres):
+    Mc, Wc = IF.cells(s, z, res)                                               # centre: every assigned line moves the valley
+    pl, mi, me = kind > 0, kind < 0, kind == 0
+    Mp, Wp = IF.cells(s[pl], z[pl], res[pl]); Mm, Wm = IF.cells(s[mi], z[mi], res[mi])
     Wb = np.minimum(Wp, Wm); Mg = np.where(Wb > 0, Mp - Mm, 0.0)
+    if me.any():                                                               # merged valleys: close the groove
+        M0, W0 = IF.cells(s[me], z[me], wres[me]); Mg = (Wb * Mg + W0 * M0) / np.maximum(Wb + W0, 1e-9); Wb = Wb + W0
     Sc, Wcs = IF.smooth(Mc, Wc, 0.3); Sg, Wgs = IF.smooth(Mg, Wb, 0.3)
     return Sc, Sg
+
+
+def axis_hit(Rr):
+    import axis_check as AC
+    dm, _ = AC.axis_pairs(Rr, D, V); return dict(total=float(np.mean(dm[:, 1] <= 0.5) * 100),
+        seg=[float(np.mean(dm[(dm[:, 0] // 10) == k, 1] <= 0.5) * 100) if np.any((dm[:, 0] // 10) == k) else float('nan') for k in range(19)])
+
+
+score = lambda m: m['match']['total'] + AX_S * m['axis']['total']
 
 
 if __name__ == '__main__':
@@ -84,28 +112,39 @@ if __name__ == '__main__':
     import smoothfield as SF                                                   # resample the start fields onto 1 rib x 5 mm knots
     Fe = SF.fine(np.array(e['F']), UKe, ZKe, IF.R); Ge = SF.fine(np.array(e['GW']), UKe, ZKe, IF.R)
     F = np.array([[SF.at(Fe, u, z, IF.R) for z in IF.ZK] for u in IF.UK]); GW = np.array([[SF.at(Ge, u, z, IF.R) for z in IF.ZK] for u in IF.UK])
-    Rf, mf = IF.run_view('front', F, g, 0.0, GW)
+    Rf, mf = IF.run_view('front', F, g, 0.0, GW); mf['axis'] = axis_hit(Rf)
     best = (mf['match']['total'], mf['count']['within1'])
-    print(f"start: MATCH {best[0]:.1f} %  COUNT ok {best[1]:.0f} %  front F1 {mf['f1']:.1f}", flush=True)
+    print(f"start: MATCH {best[0]:.1f} %  COUNT ok {best[1]:.0f} %  AXIS {mf['axis']['total']:.1f} %  front F1 {mf['f1']:.1f}", flush=True)
     lam = 1.0
     for it in range(ITS):
-        s, z, res, plus = assign(Rf, GW); Sc, Sg = updates(s, z, res, plus)
+        s, z, res, kind, wres = assign(Rf, GW); Sc, Sg = updates(s, z, res, kind, wres)
         Fn = F + lam * Sc; GWn = np.clip(GW + lam * Sg, *IF.GWLIM)
         if SREG:                                             # smoothness: z-bend penalty + tooth-width limit (per rib), groove width smooth
-            Fn = SF.regularize(Fn, SREG[0], SREG[1], SREG[2], du=IF.DU); GWn = np.clip(SF.regularize(GWn, SREG[0], SREG[1], None, du=IF.DU), *IF.GWLIM)
-        Rn, mn = IF.run_view('front', Fn, g, 0.0, GWn)
-        ok = mn['match']['total'] > best[0] and mn['count']['within1'] >= best[1] - CNT_TOL
-        print(f" it {it:2d} lam {lam:.2f}: MATCH {mn['match']['total']:.1f} %  COUNT ok {mn['count']['within1']:.0f} %  front F1 {mn['f1']:.1f}  "
+            Wr, sm = None, SREG[2]
+            if END:                                          # relaxed ends: data weight wfac x and tooth-width limit smaxfac x at z 0 / 190
+                ramp = np.clip(np.maximum((END[0] - IF.ZK) / max(END[0], 1e-9), (IF.ZK - END[1]) / max(190 - END[1], 1e-9)), 0, 1)
+                Wr = np.broadcast_to(1 + (END[2] - 1) * ramp, Fn.shape).copy(); sm = SREG[2] * (1 + (END[3] - 1) * ramp)
+            for bd in BANDS:                                 # step 2: relaxed mid-height bands (soft 10 mm edges)
+                rb = np.clip(1 - np.maximum(bd[0] - IF.ZK, IF.ZK - bd[1]) / 10.0, 0, 1)
+                Wr = (np.ones(Fn.shape) if Wr is None else Wr) * (1 + (bd[2] - 1) * rb)[None, :]
+                sm = np.asarray(sm if np.ndim(sm) else np.full(len(IF.ZK), sm), float) * (1 + (bd[3] - 1) * rb)
+            Fn = SF.regularize(Fn, SREG[0], SREG[1], sm, du=IF.DU, W=Wr); GWn = np.clip(SF.regularize(GWn, SREG[0], SREG[1], None, du=IF.DU, W=Wr), *IF.GWLIM)
+        Rn, mn = IF.run_view('front', Fn, g, 0.0, GWn); mn['axis'] = axis_hit(Rn)
+        ok = score(mn) > score(mf) and mn['count']['within1'] >= best[1] - CNT_TOL
+        print(f" it {it:2d} lam {lam:.2f}: MATCH {mn['match']['total']:.1f} %  COUNT ok {mn['count']['within1']:.0f} %  AXIS {mn['axis']['total']:.1f} %  front F1 {mn['f1']:.1f}  "
               f"points used {len(s)}  |upd| {np.abs(Sc).mean():.3f}  {'kept' if ok else 'rejected'}  ({time.time()-t0:.0f} s)", flush=True)
         if ok: F, GW, Rf, mf = Fn, GWn, Rn, mn; best = (mn['match']['total'], mn['count']['within1'])
         else:
             lam *= 0.5
             if lam < 0.1: break
-    m3 = IF.run_view('v34', F, g, d34, GW)[1]
+    R3, m3 = IF.run_view('v34', F, g, d34, GW)
+    import axis_check as AC; V3, D3, _ = IF.views()['v34']; a3, _ = AC.axis_pairs(R3, D3, V3); m3['axis'] = float(np.mean(a3[:, 1] <= 0.5) * 100)
+    print(f"AXIS 3/4 {m3['axis']:.1f} %")
     print(f"END: MATCH {mf['match']['total']:.1f} %  COUNT ok {mf['count']['within1']:.0f} %  front F1 {mf['f1']:.1f}  3/4 F1 {m3['f1']:.1f}")
     print("match %/seg: " + ' '.join(f"{v:.0f}" for v in mf['match']['seg']))
+    print(f"AXIS front {mf['axis']['total']:.1f} %/seg: " + ' '.join('--' if np.isnan(v) else f"{v:.0f}" for v in mf['axis']['seg']))
     print("count ok/seg: " + ' '.join(f"{s_[3]:.0f}" for s_ in mf['count']['seg']))
     st = SF.stats(IF.teeth(F, 0.0), IF.Z, IF.A0)
     print(f"smoothness: rib bend p99/max {st['bend_p99']:.3f}/{st['bend_max']:.3f}  tooth width {st['width_min']:.2f}..{st['width_max']:.2f}  apex max {st['apex_max']:.2f}")
     json.dump(dict(stats=st, UK=list(map(float, IF.UK)), ZK=list(map(float, IF.ZK)), F=F.tolist(), GW=GW.tolist(), g=g, d34=d34, interp='cubic',
-                   match=mf['match'], count=mf['count'], front_f1=mf['f1'], v34_f1=m3['f1']), open(sys.argv[2], 'w'))
+                   match=mf['match'], count=mf['count'], axis=mf['axis'], env={k: v for k, v in os.environ.items() if k.startswith(('SNAP', 'AXIS', 'ICP'))}, front_f1=mf['f1'], v34_f1=m3['f1'], v34_axis=m3['axis']), open(sys.argv[2], 'w'))
