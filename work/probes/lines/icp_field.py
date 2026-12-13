@@ -30,7 +30,8 @@ W_FRONT, W34_SCORE = 5.0, 0.3
 INTERP = os.environ.get('ICP_INTERP', 'bilinear')                          # 'cubic' = C2 field (M15b, smooth twist)
 REG = tuple(float(x) for x in os.environ['ICP_REG'].split(',')) if os.environ.get('ICP_REG') else None   # 'lz,lu,smax'
 SIGMA = float(os.environ.get('ICP_SIGMA', 0))                               # smooth tooth (rounded profile corners)
-GWLIM = (0.12, 0.55) if REG else (0.08, 0.7)
+TRI = os.environ.get('ICP_TRI') == '1'                                      # asymmetric TRIANGLE ribs: lines at valley + apex, GW = apex fraction
+GWLIM = (0.1, 0.9) if TRI else ((0.12, 0.55) if REG else (0.08, 0.7))
 
 
 def reg(F, GW):
@@ -99,6 +100,8 @@ def gmap(GW):
 
 
 def prof(g, M=12, GW=None):
+    if TRI:
+        return dict(g=g, asym=True, creases=('bottom', 'apex'), contours=True, M=8, gmap=gmap(GW) if GW is not None else None)
     if ROUND:
         hs, p = map(float, ROUND.split(','))
         return dict(g=g, hs=hs, p=p, creases=('shoulder',), contours=True, M=8, gmap=gmap(GW), sigma=SIGMA)
@@ -162,7 +165,10 @@ def residuals(view, Rr, g, GW=None):
     ok = np.isfinite(s) & np.isfinite(z); s, z = s[ok], z[ok]
     t = s % 1.0
     gl = g if GW is None else np.clip(field_at(GW, s, z), *GWLIM)
-    rr = np.stack([((t + gl / 2 + 0.5) % 1.0) - 0.5, ((t - gl / 2 + 0.5) % 1.0) - 0.5] + ([((t - 0.5 + 0.5) % 1.0) - 0.5] if LINES == 'three' else []), 1)          # residual to each line (wrapped)
+    if TRI:                                              # lines at the valley (t = 0) and the apex (t = a)
+        rr = np.stack([((t + 0.5) % 1.0) - 0.5, ((t - gl + 0.5) % 1.0) - 0.5], 1)
+    else:
+        rr = np.stack([((t + gl / 2 + 0.5) % 1.0) - 0.5, ((t - gl / 2 + 0.5) % 1.0) - 0.5] + ([((t - 0.5 + 0.5) % 1.0) - 0.5] if LINES == 'three' else []), 1)          # residual to each line (wrapped)
     k = np.argmin(np.abs(rr), 1); res = rr[np.arange(len(t)), k]
     use_p = k == 1                                                           # +g/2 line (k 0 = -g/2, k 2 = crest)
     inl = (np.abs(res) < 0.15) & (k < 2 if LINES == 'pair' else True)
@@ -171,7 +177,7 @@ def residuals(view, Rr, g, GW=None):
         dsdx = (sb[rr_, np.clip(cc_ + K, 0, sb.shape[1] - 1)] - sb[rr_, np.clip(cc_ - K, 0, sb.shape[1] - 1)]) / 2.0   # ribs per px
         dsdx = np.where(np.abs(dsdx) > 2, np.nan, np.abs(dsdx))
         merged = np.nan_to_num(gl / np.maximum(dsdx, 1e-6), nan=1e9) * V['mm_per_px'] < PEN_MM
-        rv = ((t + 0.5) % 1.0) - 0.5
+        rv = ((t - (gl / 2 if TRI else 0.0) + 0.5) % 1.0) - 0.5
         res = np.where(merged, rv, res); inl = np.where(merged, np.abs(rv) < 0.15, inl); use_p = use_p & ~merged
     if HOLD:                                                 # hold-out: fit only on 'even' blocks of 4 ribs x 20 mm
         inl &= ~held(s, z)
@@ -233,7 +239,10 @@ if __name__ == '__main__':
     lam = 0.8
     for it in range(int(os.environ.get('ICP_IT', 14))):
         sf, zf, rf, pf_ = residuals('front', Rf, g, GW); s3, z3, r3, p3_ = residuals('v34', R3, g, GW)
-        Mf, Wf = cells(sf, zf, rf); M3, W3 = cells(s3, z3, r3)
+        if TRI:                                          # layout from the valley lines only; apex handled by the GW (apex) update
+            Mf, Wf = cells(sf[~pf_], zf[~pf_], rf[~pf_]); M3, W3 = cells(s3[~p3_], z3[~p3_], r3[~p3_])
+        else:
+            Mf, Wf = cells(sf, zf, rf); M3, W3 = cells(s3, z3, r3)
         Sf, Wfs = smooth(Mf, Wf); S3, W3s = smooth(M3, W3)
         if W_PHOTO > 0:                                   # photo cells: circular offsets per knot, weight scaled to the front's
             Sp, Wp = pc; Wp = np.where((Wp > 0) & (np.abs(Sp) < 0.35), np.median(Wfs[Wfs > 0]) if (Wfs > 0).any() else 1.0, 0.0)

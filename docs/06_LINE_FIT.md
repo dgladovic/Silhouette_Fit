@@ -300,3 +300,14 @@ edges), local bulges, twist not smooth. → M15b:
   no corner edges). As built vs M14: count 42 → 73 %, match 63.7 → 83.1 %, front F1 63.4 → 82.8, 3/4 59.4 → 74.8, outline
   0.085 / 0.353 mm, rib bend max 0.020 (≈ M14). Regressions: count S18, match S19, 3/4 S14 / S18 / S19. Awaiting Fusion build.
 - **F6-1 (M16 build) + triangle question** (2026-12-13): see models/M16_smooth_groove/PROGRESS.md. Stand = symmetric triangles; shade waist lines consistent with symmetric triangles, bottom/top with groove pairs or asymmetric triangles; triangle profiles on the M16 layout score below M16 without a refit.
+- **Triangle model fitted properly** (`icp_field.py` `ICP_TRI=1`: asymmetric triangle, lines at valley + apex, GW field =
+  apex fraction; valley residuals → layout, apex − valley → apex field; same line rules, smoothness, count in the score).
+  Starts: short steep face first (tri_start_i) → count 41 %, F1 74.2, 3/4 69.1; long face first (ii) → count 52 %, F1 62.3
+  (no step kept); symmetric (a = 0.5) → count 60 %, F1 72.6, 3/4 70.1. M16: count 73 %, F1 82.8, 3/4 74.8.
+- Triangles + flat gap, apex drawn only where facing < tau (`tri_gap_facing.py`): best count 64 %, match 74.4 %, F1 74.7,
+  3/4 76.0. → sharp-triangle readings fit the drawing clearly worse than the smooth groove.
+- **Crest shape** (`crest_shape.py`, M16 layout): crest exponent p 4 → 1 (full crest → straight flanks with a rounded apex)
+  leaves match (83.0–83.1 %) and F1 (82.3–82.8) unchanged, 3/4 slightly better (75.6), but the line count drops 73 → 50 %
+  (more contour lines from the pointier crests; a stricter facing rule does not recover it: 47–62 %). The drawing barely
+  constrains the crest shape; the count gate prefers M16's full crest. The drawing's STAND (straight ribs) is symmetric
+  triangles; the shade ribs are better explained by narrow grooves + rounded / full crests.
