@@ -311,3 +311,18 @@ edges), local bulges, twist not smooth. → M15b:
   (more contour lines from the pointier crests; a stricter facing rule does not recover it: 47–62 %). The drawing barely
   constrains the crest shape; the count gate prefers M16's full crest. The drawing's STAND (straight ribs) is symmetric
   triangles; the shade ribs are better explained by narrow grooves + rounded / full crests.
+
+### 2026-12-13 (night) — line match → 100 % (user: non-negotiable)
+- Unmatched drawn lines of M16 (`match_diag.py`): 16.9 % of drawn line centres; 99 % of them have a model line within 2 mm
+  (51 % within 0.7–1.0 mm); darkness / width of the marks do not explain them → misplaced rib lines, not non-rib marks.
+- The drawn lines themselves are smooth curves (`drawn_smooth.py`: 0 % of points > 0.35 mm off a smooth fit of their own
+  line, 4.3 % on short pieces) → a smooth rib geometry CAN in principle match them.
+- ICP limits: finer fields (1 rib x 10 / 5 mm, match in the score) 84.5 / 85.7 %; wider inlier window 86.2 %; no limits at
+  all (front only, no smoothness, no count) 90.4 % with count 56 % → per-point nearest-line ICP cannot get there.
+- **Trace-and-snap** (`snap_fit.py`): row-by-row line tracker (165 traced lines, 95.6 % of drawn points); each traced line
+  assigned as a whole to one rib edge (majority), per-rib x 5 mm cells, no averaging across ribs. Without limits: match 91.9 %,
+  count 73 %, F1 89.8 — but ribs broken (bend max 0.81, tooth width 0.06–1.95). With M16's smoothness after every step
+  (`SNAP_REG=0.3,0,0.25`, icp_field_snap_r2.json): **match 90.0 %**, count 76 %, front F1 88.4, 3/4 74.7, bend max 0.022,
+  width 0.75–1.30. Match per segment 83 80 80 85 90 91 93 94 96 98 100 96 93 90 90 92 96 92 73.
+  Remaining misses: 98 % on traced lines, 51 % within 0.7–1.0 mm, 39 % 1.0–1.5 mm — reachable, held back by the smoothness
+  limits, mostly S01–S04 and S19.

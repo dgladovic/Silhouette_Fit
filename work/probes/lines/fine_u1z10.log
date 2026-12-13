@@ -1,0 +1,20 @@
+start: front F1 69.2  3/4 F1 74.8  COUNT ok 41 % diff +1.90
+ it  0 lam 0.80: COUNT ok 51 % diff +1.73  MATCH 78.7  front F1 79.8 (rec 80.0 prec 79.7)  3/4 F1 75.2  GW 0.17..0.50 d34 +0.249  |upd| 0.022  kept
+ it  1 lam 0.80: COUNT ok 62 % diff +1.36  MATCH 82.4  front F1 82.3 (rec 82.6 prec 82.0)  3/4 F1 75.4  GW 0.12..0.55 d34 +0.249  |upd| 0.016  kept
+ it  2 lam 0.80: COUNT ok 65 % diff +1.01  MATCH 83.9  front F1 83.7 (rec 84.1 prec 83.4)  3/4 F1 75.7  GW 0.12..0.55 d34 +0.258  |upd| 0.014  kept
+ it  3 lam 0.80: COUNT ok 67 % diff +0.88  MATCH 83.6  front F1 84.1 (rec 84.5 prec 83.7)  3/4 F1 75.6  GW 0.12..0.55 d34 +0.268  |upd| 0.013  kept
+ it  4 lam 0.80: COUNT ok 76 % diff +0.60  MATCH 84.2  front F1 84.3 (rec 84.4 prec 84.2)  3/4 F1 75.7  GW 0.12..0.55 d34 +0.275  |upd| 0.014  kept
+ it  5 lam 0.80: COUNT ok 76 % diff +0.29  MATCH 84.5  front F1 84.3 (rec 84.4 prec 84.2)  3/4 F1 75.8  GW 0.12..0.55 d34 +0.281  |upd| 0.014  kept
+ it  6 lam 0.80: COUNT ok 77 % diff +0.32  MATCH 83.8  front F1 83.9 (rec 84.0 prec 83.9)  3/4 F1 76.1  GW 0.12..0.55 d34 +0.282  |upd| 0.013  rejected
+ it  7 lam 0.40: COUNT ok 78 % diff +0.32  MATCH 83.9  front F1 83.9 (rec 84.0 prec 83.8)  3/4 F1 76.1  GW 0.12..0.55 d34 +0.282  |upd| 0.013  kept
+ it  8 lam 0.40: COUNT ok 76 % diff +0.33  MATCH 83.4  front F1 83.6 (rec 83.7 prec 83.4)  3/4 F1 76.2  GW 0.12..0.55 d34 +0.286  |upd| 0.014  rejected
+ it  9 lam 0.20: COUNT ok 77 % diff +0.34  MATCH 83.4  front F1 83.6 (rec 83.7 prec 83.4)  3/4 F1 76.0  GW 0.12..0.55 d34 +0.284  |upd| 0.014  rejected
+ it 10 lam 0.10: COUNT ok 78 % diff +0.33  MATCH 83.4  front F1 83.5 (rec 83.6 prec 83.4)  3/4 F1 76.0  GW 0.12..0.55 d34 +0.283  |upd| 0.014  rejected
+
+result: front F1@0.5 83.9 (recall 84.0, precision 83.8);  3/4 F1@0.6 76.1
+front recall per segment S01..S19: 84 86 85 83 79 87 90 93 95 92 82 83 79 86 87 82 78 76 70
+LINE COUNT (front, first check): count diff model-drawn mean +0.32, |diff| 0.95, rows within +-1: 78 %
+   seg drawn/model: 44/44 45/45 46/46 46/46 45/44 43/43 41/42 41/40 41/40 38/38 37/37 40/39 40/40 40/41 39/40 41/40 40/42 39/41 32/34
+   seg rows ok %:   97 97 100 100 87 97 69 65 66 99 99 93 65 90 84 72 53 22 31
+front F1@0.3 72.6
+done in 114 s

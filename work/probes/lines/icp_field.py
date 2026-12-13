@@ -24,7 +24,7 @@ DU = float(os.environ.get('ICP_DU', 2)); DZK = float(os.environ.get('ICP_DZ', 10
 LINES = os.environ.get('ICP_LINES', 'pair')                                 # 'pair' or 'three' (pair + crest at 0.5)
 TAG = os.environ.get('ICP_TAG', '')
 UK = np.arange(0, R, DU); ZK = np.arange(0, 190 + 1e-9, DZK)               # field knots (default 46 x 20)
-W_FRONT, W34_SCORE = 5.0, 0.3
+W_FRONT = 5.0; W34_SCORE = float(os.environ.get('ICP_W34S', 0.3)); W3UPD = float(os.environ.get('ICP_W3UPD', 1.0))
 
 
 INTERP = os.environ.get('ICP_INTERP', 'bilinear')                          # 'cubic' = C2 field (M15b, smooth twist)
@@ -131,7 +131,10 @@ def contour_facing(Rr, co, pr, T7, V, view):
 
 
 PEN_MM = float(os.environ.get('ICP_PEN_MM', 0))                             # pen rule: pair closer than this -> one line
-W_COUNT = float(os.environ.get('ICP_WCOUNT', 1.0))                          # weight of the front line-count gate in the score
+W_COUNT = float(os.environ.get('ICP_WCOUNT', 1.0))
+INL = float(os.environ.get('ICP_INL', 0.15))                                # inlier window (ribs) for drawn points
+SMSIG = float(os.environ.get('ICP_SMSIG', 1.0))                             # cell smoothing (knots)
+W_MATCH = float(os.environ.get('ICP_WMATCH', 0))                            # line match (drawn centres with a model line <= 0.7 mm) in the score                          # weight of the front line-count gate in the score
 
 
 def run_view(view, F, g, d34, GW=None):
@@ -155,6 +158,7 @@ def run_view(view, F, g, d34, GW=None):
     if view == 'front':
         import line_count as LC
         m['count'] = LC.gate(Rr, D, V)
+        if W_MATCH > 0: m['match'] = LC.match(Rr, D, V)
     return Rr, m
 
 
@@ -172,14 +176,14 @@ def residuals(view, Rr, g, GW=None):
         rr = np.stack([((t + gl / 2 + 0.5) % 1.0) - 0.5, ((t - gl / 2 + 0.5) % 1.0) - 0.5] + ([((t - 0.5 + 0.5) % 1.0) - 0.5] if LINES == 'three' else []), 1)          # residual to each line (wrapped)
     k = np.argmin(np.abs(rr), 1); res = rr[np.arange(len(t)), k]
     use_p = k == 1                                                           # +g/2 line (k 0 = -g/2, k 2 = crest)
-    inl = (np.abs(res) < 0.15) & (k < 2 if LINES == 'pair' else True)
+    inl = (np.abs(res) < INL) & (k < 2 if LINES == 'pair' else True)
     if PEN_MM > 0:                                       # pair seen closer than the pen width -> one line at the valley
         sb = Rr['sbuf']; rr_, cc_ = r[ok], c[ok]
         dsdx = (sb[rr_, np.clip(cc_ + K, 0, sb.shape[1] - 1)] - sb[rr_, np.clip(cc_ - K, 0, sb.shape[1] - 1)]) / 2.0   # ribs per px
         dsdx = np.where(np.abs(dsdx) > 2, np.nan, np.abs(dsdx))
         merged = np.nan_to_num(gl / np.maximum(dsdx, 1e-6), nan=1e9) * V['mm_per_px'] < PEN_MM
         rv = ((t - (gl / 2 if TRI else 0.0) + 0.5) % 1.0) - 0.5
-        res = np.where(merged, rv, res); inl = np.where(merged, np.abs(rv) < 0.15, inl); use_p = use_p & ~merged
+        res = np.where(merged, rv, res); inl = np.where(merged, np.abs(rv) < INL, inl); use_p = use_p & ~merged
     if HOLD:                                                 # hold-out: fit only on 'even' blocks of 4 ribs x 20 mm
         inl &= ~held(s, z)
     return s[inl], z[inl], res[inl], use_p[inl]
@@ -195,7 +199,8 @@ def cells(s, z, res):
     return M, W
 
 
-def smooth(M, W, sig=1.0):
+def smooth(M, W, sig=None):
+    sig = SMSIG if sig is None else sig
     pad = lambda a: np.concatenate([a[-3:], a, a[:3]], 0)
     S = gaussian_filter(pad(M * W), sig)[3:-3]; Ws = gaussian_filter(pad(W), sig)[3:-3]
     return np.where(Ws > 5, S / np.maximum(Ws, 1e-9), 0.0), Ws
@@ -208,7 +213,7 @@ def photo_eval(F, GW, g):
 
 def score(mf, m3, ps=None):
     return (mf['f1'] + W34_SCORE * m3['f1'] + (W_PHOTO_SCORE * ps['phase_ok'] if ps is not None else 0.0)
-            + (W_COUNT * mf['count']['within1'] if (PEN_MM > 0 or FACING > 0) else 0.0))
+            + (W_COUNT * mf['count']['within1'] if (PEN_MM > 0 or FACING > 0) else 0.0) + (W_MATCH * mf['match']['total'] if 'match' in mf else 0.0))
 
 
 if __name__ == '__main__':
@@ -250,6 +255,7 @@ if __name__ == '__main__':
             Sps, Wps = smooth(np.where(Wp > 0, Sp, 0.0), Wp)
         else:
             Sps, Wps = 0.0, 0.0
+        W3s = W3s * W3UPD
         upd = (W_FRONT * Wfs * Sf + W3s * S3 + W_PHOTO * Wps * Sps) / np.maximum(W_FRONT * Wfs + W3s + W_PHOTO * Wps, 1e-9)
         both = (Wfs > 50) & (W3s > 50)
         dd = float(np.average(S3[both] - Sf[both], weights=np.minimum(Wfs, W3s)[both])) if both.any() else 0.0
@@ -271,7 +277,7 @@ if __name__ == '__main__':
         psn, pcn = photo_eval(Fn, GWn, gn) if W_PHOTO > 0 else (None, None)
         ok = score(mfn, m3n, psn) > best[0]
         gtxt = f"GW {GWn.min():.2f}..{GWn.max():.2f}" if GFIELD else f"g {gn:.3f}"
-        print(f" it {it:2d} lam {lam:.2f}: COUNT ok {mfn['count']['within1']:.0f} % diff {mfn['count']['bias']:+.2f}  front F1 {mfn['f1']:.1f} (rec {mfn['recall']:.1f} prec {mfn['precision']:.1f})  3/4 F1 {m3n['f1']:.1f}  "
+        print(f" it {it:2d} lam {lam:.2f}: COUNT ok {mfn['count']['within1']:.0f} % diff {mfn['count']['bias']:+.2f}" + (f"  MATCH {mfn['match']['total']:.1f}" if 'match' in mfn else "") + f"  front F1 {mfn['f1']:.1f} (rec {mfn['recall']:.1f} prec {mfn['precision']:.1f})  3/4 F1 {m3n['f1']:.1f}  "
               f"{gtxt} d34 {dn:+.3f}  |upd| {np.abs(upd).mean():.3f}" + (f"  PHOTO ok {psn['phase_ok']:.0f} % |off| {psn['mean_abs']:.3f}" if psn is not None else "") + f"  {'kept' if ok else 'rejected'}", flush=True)
         if ok:
             F, g, d34, Rf, R3, mf, m3, GW = Fn, gn, dn, Rfn, R3n, mfn, m3n, GWn; ps, pc = psn, pcn

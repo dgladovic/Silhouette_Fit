@@ -45,3 +45,30 @@
     tips rise ~0.2 mm and the front outline error goes 0.085 → 0.228 mm.
 - Re-checked as built: count 73 %, match 83.1 %, front F1 82.8, 3/4 74.8, outline 0.084 / 0.349 mm (unchanged).
   Script re-exported (1127 KB, compiles). Needs a new Fusion build (expect 92 of 92 lofts).
+
+## 2026-12-14 — Fusion build F7-1 (user): WORSE, 83 bodies of 92 teeth -> export rebuilt for robustness
+- F7-1 (script from 2026-12-13 "missing teeth fixed"): 83 bodies (F6-1: 90); user: about 75 % of the teeth visible,
+  errors shown. Dump `fusion_runs/F7-1_M16.txt` (extents vs F6-1 -0.79 .. +0.59 mm: dents where teeth are missing).
+- Why the 2026-12-13 check passed but Fusion failed (`work/probes/lines/m16_overlap.py`, scratch valley-angle check):
+  the check skipped the 2 % next to each valley — exactly where the change was; the pin points sat 5–80 µm from the valley
+  (Fusion fitted splines through points that close can kink / loop); the lowered straight base left the valley only 7–12°
+  below the tooth curve (sliver corners); neighbouring teeth met almost tangentially (median 172°) in the SAME sketch.
+  (Likely causes; Fusion itself can't be run here.)
+- New export (outer surface unchanged):
+  - no pin points (END_PIN 0); fit points spaced PER TOOTH by its true curve length (half) + even (half), NPT 14:
+    spline vs true tooth max 48 µm, median 8 µm (dense reference; the earlier "max 160 µm" was a coarse-reference artefact);
+    closest fit points 0.23 mm apart (was 0.005 mm);
+  - V base: p1 -> 1.5 mm below the chord midpoint -> p2 (2 lines); profile corners at the valleys >= 23.8° (median 43.6°);
+  - even and odd teeth in separate sketches (60 sketches) -> neighbouring teeth never touch inside a sketch;
+  - a failed loft is retried in halves down to 2 sections; everything logged to `fusion/M16/M16_build_log.txt`
+    (profile counts per sketch, profile matching, which tooth / sections failed and Fusion's error text).
+  - Checks: 0 self-crossing profiles, 0 neighbour overlaps (all 2760, ends included); fit as built unchanged (count 73 %,
+    match 83.1 %, front F1 82.8, 3/4 74.8, outline 0.084 mm). Script 961 KB, compiles, dry-run with a fake API OK.
+
+## 2026-12-14 — Fusion build F8-1 (user): all 92 teeth, model fits
+- Build log: sketches 107 s, lofts 167 s: 92 of 92 teeth in ONE loft each, none split, no missing piece. Dump 92 bodies
+  (`fusion_runs/F8-1_M16.txt`). User: all teeth created, model fits.
+- Outline vs model (same z, dense model curve): mean |d| 0.023 mm; 7 single-axis extremes short by 0.2–1.1 mm (z 40 -X, 55 -X,
+  70 +X, 80 +X, 115 +X, 180 +Y, 190 -Y) while maxRadius agrees everywhere (≤ 0.01 mm) -> most likely DumpCanvas
+  silently skipping one body's slice (its `except: pass`), not dents. DumpCanvas now lists such skipped slices
+  ("SLICE MISSES" block after the table; table format unchanged) so the next dump can confirm.

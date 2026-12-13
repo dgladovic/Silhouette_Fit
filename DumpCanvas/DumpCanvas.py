@@ -76,15 +76,17 @@ def run(context):
             lines.append(f"bounding box min {fmt_pt(bb.minPoint)} max {fmt_pt(bb.maxPoint)}")
             tmp = adsk.fusion.TemporaryBRepManager.get()
             lines.append("z_mm, maxX_mm, maxY_mm, minX_mm, minY_mm, maxRadius_mm")
-            z = 0.0
+            z = 0.0; misses = []
             while z <= 190.0 + 1e-6:
                 zz = min(max(z, 0.05), 189.95) / 10.0
                 plane = adsk.core.Plane.create(adsk.core.Point3D.create(0, 0, zz), adsk.core.Vector3D.create(0, 0, 1))
                 mx = my = -1e9; nx = ny = 1e9; mr = 0.0
-                for b in bodies:
+                for bi, b in enumerate(bodies):
+                    spans = b.boundingBox.minPoint.z <= zz <= b.boundingBox.maxPoint.z
                     try:
                         w = tmp.planeIntersection(b, plane)
                         if not w:
+                            if spans: misses.append(f"z {z:.1f} body {bi} ({b.name}): empty slice")
                             continue
                         for e in w.edges:
                             ev = e.evaluator
@@ -95,10 +97,13 @@ def run(context):
                                     mx = max(mx, p.x); my = max(my, p.y)
                                     nx = min(nx, p.x); ny = min(ny, p.y)
                                     mr = max(mr, math.hypot(p.x, p.y))
-                    except:
-                        pass
+                    except Exception as ex:
+                        if spans: misses.append(f"z {z:.1f} body {bi} ({b.name}): slice failed: {str(ex).strip().splitlines()[-1][:120] if str(ex).strip() else 'error'}")
                 lines.append(f"{z:.1f}, {mx*10:.2f}, {my*10:.2f}, {nx*10:.2f}, {ny*10:.2f}, {mr*10:.2f}")
                 z += 5.0
+            lines.append("")
+            lines.append(f"=== SLICE MISSES (bodies spanning z whose slice was empty or failed; their points are NOT in the table): {len(misses)} ===")
+            lines.extend(misses)
 
         with open(OUT, 'w', encoding='utf-8') as f:
             f.write("\n".join(lines))

@@ -12,7 +12,7 @@ and a twist that was not smooth (bilinear layout field = a kink in every rib at 
 - Fit: `work/probes/lines/icp_field.py` with the line rules (pen 1.1 mm + top ramp to 2.2 mm, contour facing < 0.6),
   line count + match as the first check; data `E0_fit/field.json` (from `icp_field_rules.json`).
 - Reference = the drawings (front main, 3/4 check). The photo 2.webp conflicts with both drawings and is not used (user, 2026-12-13).
-- Fusion (`fusion/M16/M16.py`): per section ONE closed fitted spline through 92 x 16 = 1472 points, lofted into one body.
+- Fusion (`fusion/M16/M16.py`, MODE tooth): per section 2 sketches (even / odd teeth); per tooth a fitted spline through 15 points (spaced by curve length) + a V base 1.5 mm deep; one loft per tooth (92), failed lofts retried in pieces; log `fusion/M16/M16_build_log.txt`. MODE ring (one closed spline, one loft) is too slow (20+ min).
   Fallback `MODE = 'quarter'` (4 bodies).
 
 **Result (as built, vs M14):** line count rows within ±1 42 → 73 %, match 63.7 → 83.1 %, front F1 63.4 → 82.8 (@0.3 68.4),

@@ -1,0 +1,23 @@
+start: front F1 85.4  3/4 F1 73.8  COUNT ok 65 % diff +1.13
+ it  0 lam 0.80: COUNT ok 61 % diff +1.16  MATCH 86.6  front F1 86.2 (rec 87.4 prec 85.0)  3/4 F1 73.7  GW 0.13..0.70 d34 +0.264  |upd| 0.014  kept
+ it  1 lam 0.80: COUNT ok 57 % diff +1.16  MATCH 86.6  front F1 86.6 (rec 87.9 prec 85.3)  3/4 F1 73.6  GW 0.13..0.70 d34 +0.264  |upd| 0.013  kept
+ it  2 lam 0.80: COUNT ok 57 % diff +1.24  MATCH 86.9  front F1 86.8 (rec 88.1 prec 85.5)  3/4 F1 73.3  GW 0.13..0.70 d34 +0.264  |upd| 0.011  kept
+ it  3 lam 0.80: COUNT ok 57 % diff +1.23  MATCH 87.8  front F1 87.2 (rec 88.7 prec 85.8)  3/4 F1 73.6  GW 0.11..0.70 d34 +0.264  |upd| 0.011  kept
+ it  4 lam 0.80: COUNT ok 53 % diff +1.25  MATCH 89.0  front F1 87.8 (rec 89.3 prec 86.4)  3/4 F1 73.9  GW 0.11..0.70 d34 +0.264  |upd| 0.010  kept
+ it  5 lam 0.80: COUNT ok 55 % diff +1.21  MATCH 89.0  front F1 88.1 (rec 89.7 prec 86.6)  3/4 F1 74.0  GW 0.08..0.70 d34 +0.264  |upd| 0.010  kept
+ it  6 lam 0.80: COUNT ok 56 % diff +1.17  MATCH 89.6  front F1 88.5 (rec 90.1 prec 86.9)  3/4 F1 73.8  GW 0.09..0.70 d34 +0.264  |upd| 0.009  kept
+ it  7 lam 0.80: COUNT ok 55 % diff +1.12  MATCH 90.0  front F1 88.7 (rec 90.4 prec 87.0)  3/4 F1 73.6  GW 0.12..0.70 d34 +0.264  |upd| 0.009  kept
+ it  8 lam 0.80: COUNT ok 56 % diff +1.11  MATCH 90.4  front F1 89.0 (rec 90.7 prec 87.3)  3/4 F1 73.3  GW 0.13..0.70 d34 +0.264  |upd| 0.009  kept
+ it  9 lam 0.80: COUNT ok 60 % diff +0.95  MATCH 90.1  front F1 88.7 (rec 90.5 prec 87.0)  3/4 F1 73.0  GW 0.13..0.70 d34 +0.264  |upd| 0.008  rejected
+ it 10 lam 0.40: COUNT ok 56 % diff +1.07  MATCH 90.3  front F1 88.9 (rec 90.7 prec 87.1)  3/4 F1 73.1  GW 0.13..0.70 d34 +0.264  |upd| 0.008  rejected
+ it 11 lam 0.20: COUNT ok 56 % diff +1.11  MATCH 90.4  front F1 89.0 (rec 90.7 prec 87.2)  3/4 F1 73.1  GW 0.13..0.70 d34 +0.264  |upd| 0.008  kept
+ it 12 lam 0.20: COUNT ok 57 % diff +1.08  MATCH 90.3  front F1 88.9 (rec 90.7 prec 87.2)  3/4 F1 73.1  GW 0.13..0.70 d34 +0.264  |upd| 0.007  rejected
+ it 13 lam 0.10: COUNT ok 56 % diff +1.10  MATCH 90.4  front F1 88.9 (rec 90.8 prec 87.2)  3/4 F1 73.2  GW 0.13..0.70 d34 +0.264  |upd| 0.007  rejected
+
+result: front F1@0.5 89.0 (recall 90.7, precision 87.2);  3/4 F1@0.6 73.1
+front recall per segment S01..S19: 89 91 88 92 91 89 93 99 99 98 91 94 93 93 94 91 82 83 72
+LINE COUNT (front, first check): count diff model-drawn mean +1.11, |diff| 1.65, rows within +-1: 56 %
+   seg drawn/model: 44/46 45/47 46/47 46/47 45/46 43/46 41/45 41/43 41/40 38/38 37/37 40/39 40/41 40/40 39/41 41/42 40/43 39/39 32/27
+   seg rows ok %:   40 56 72 85 51 13 0 16 75 99 99 97 47 66 31 75 29 84 16
+front F1@0.3 81.2
+done in 114 s

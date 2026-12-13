@@ -1,0 +1,14 @@
+start: front F1 69.7  3/4 F1 69.2  COUNT ok 57 % diff +0.59
+ it  0 lam 0.80: COUNT ok 60 % diff +0.49  front F1 72.6 (rec 71.2 prec 74.0)  3/4 F1 70.1  GW 0.40..0.59 d34 +0.289  |upd| 0.018  kept
+ it  1 lam 0.80: COUNT ok 50 % diff +0.54  front F1 75.5 (rec 74.5 prec 76.5)  3/4 F1 70.5  GW 0.30..0.69 d34 +0.291  |upd| 0.018  rejected
+ it  2 lam 0.40: COUNT ok 55 % diff +0.51  front F1 74.0 (rec 72.8 prec 75.1)  3/4 F1 70.3  GW 0.35..0.64 d34 +0.290  |upd| 0.018  rejected
+ it  3 lam 0.20: COUNT ok 59 % diff +0.49  front F1 73.3 (rec 72.0 prec 74.6)  3/4 F1 70.2  GW 0.37..0.61 d34 +0.289  |upd| 0.018  rejected
+ it  4 lam 0.10: COUNT ok 59 % diff +0.49  front F1 72.8 (rec 71.5 prec 74.2)  3/4 F1 70.2  GW 0.38..0.60 d34 +0.289  |upd| 0.018  rejected
+
+result: front F1@0.5 72.6 (recall 71.2, precision 74.0);  3/4 F1@0.6 70.1
+front recall per segment S01..S19: 52 52 51 58 62 63 68 76 80 85 92 97 95 81 72 72 71 72 67
+LINE COUNT (front, first check): count diff model-drawn mean +0.49, |diff| 1.44, rows within +-1: 60 %
+   seg drawn/model: 44/45 45/47 46/48 46/48 45/48 43/45 41/44 41/42 41/42 38/38 37/37 40/39 40/40 40/40 39/40 41/40 40/39 39/37 32/27
+   seg rows ok %:   77 29 56 47 1 24 7 65 76 99 100 99 96 96 66 54 78 47 14
+front F1@0.3 61.0
+done in 40 s

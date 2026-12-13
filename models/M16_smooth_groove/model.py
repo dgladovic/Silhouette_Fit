@@ -9,7 +9,7 @@ twist not smooth). Line fit: docs/06_LINE_FIT.md 2026-12-13 (evening / late). Th
     Gaussian of sigma = 0.06 rib -> one smooth curve from valley to valley (no shoulder corner, flat-bottomed valley).
     Local groove width by a smooth power remap of the across-rib coordinate.
   * d34: 3/4-view-only orientation offset (rib units), not part of the geometry.
-Fusion: ONE closed fitted spline around the whole lamp per section, lofted into a single body (no seams, no tooth edges).
+Fusion: MODE tooth (default) = one loft per tooth (tooth spline + V base, even/odd teeth in separate sketches, split retry, build log); ring / quarter optional.
 """
 import os, json, importlib.util
 import numpy as np
@@ -27,8 +27,8 @@ SOURCE = 'docs/06_LINE_FIT.md 2026-12-13 (drawings = reference); base models/M14
 SETTINGS = dict(M14.SETTINGS)
 NAMES, P0, LB, UB = M14.NAMES, M14.P0, M14.LB, M14.UB
 shape, penalty, constraints = M14.shape, M14.penalty, M14.constraints
-BASE_IN = 0.3                                 # mm: Fusion base polyline pulled below the chord and the base arc (inner side only) so no tooth profile crosses itself
-END_PIN = 0.012                               # across-rib position of the extra point next to each valley
+BASE_DEPTH = 1.5                              # mm: Fusion V base (p1 -> point under the tooth centre -> p2) this far below the chord: wide profile corners at the valleys
+END_PIN = 0.0                                 # 0 = no extra point next to each valley (the 2026-12-13 pin points sat 5-80 um from the valley -> Fusion lofts failed, F7-1 83/92)
 NPT = 14                                      # profile points per tooth in the Fusion spline (valley ... crest ... before next valley)
 
 _FIELD = {}
@@ -125,11 +125,25 @@ def remap(t, gm):
 def surface_xy(T7, gm, t=None):
     """(nz, R, nt, 2) smooth-tooth surface points; default t = NPT points per tooth from the valley (t = 0) up to,
     not including, the next valley."""
-    f = field(); t = fusion_t()[:-1] if t is None else np.asarray(t, float)
-    h = smooth_h(t); Tl = remap(t[None, None, :], gm)
+    f = field(); t = fusion_tooth_t(T7, gm)[..., :-1] if t is None else np.asarray(t, float)
+    t = t[None, None, :] if t.ndim == 1 else t                  # shared (n,) or per tooth (nz, R, n)
+    h = smooth_h(t); Tl = remap(t, gm)
     p1, p2, ap = T7[:, :, 0], T7[:, :, 5], T7[:, :, 6]
     nrm = (ap - 0.5 * (p1 + p2)) * f['profile'].get('Hrel', 1.0)
-    return p1[:, :, None] + Tl[..., None] * (p2 - p1)[:, :, None] + h[None, None, :, None] * nrm[:, :, None]   # from the chord (as fitted)
+    return p1[:, :, None] + Tl[..., None] * (p2 - p1)[:, :, None] + h[..., None] * nrm[:, :, None]   # from the chord (as fitted)
+
+
+def fusion_tooth_t(T7, gm, n=None, mix=0.5):
+    """(nz, R, n + 1) across-rib samples 0..1 PER TOOTH: half equal length along that tooth's true curve, half even in t.
+    Narrow-groove teeth get points on their steep valley walls; no two fit points closer than ~0.2 mm (Fusion-safe)."""
+    n = NPT if n is None else n; td = np.linspace(0, 1, 2001); u = np.linspace(0, 1, n + 1)
+    T = np.empty(T7.shape[:2] + (n + 1,))
+    for i in range(T7.shape[0]):                                # one section at a time (memory)
+        D = surface_xy(T7[i:i + 1], gm[i:i + 1] if np.ndim(gm) else gm, td)[0]
+        L = np.concatenate([np.zeros((D.shape[0], 1)), np.cumsum(np.linalg.norm(np.diff(D, axis=1), axis=-1), -1)], -1)
+        for k in range(D.shape[0]):
+            T[i, k] = mix * np.interp(u * L[k, -1], L[k], td) + (1 - mix) * u
+    return T
 
 
 def fusion_t(n=None, aspect=0.3):
@@ -137,18 +151,18 @@ def fusion_t(n=None, aspect=0.3):
     so the steep groove rim gets more points and the Fusion spline does not overshoot below the base."""
     n = NPT if n is None else n; tf = np.linspace(0, 1, 2001); h = smooth_h(tf) * aspect
     L = np.r_[0, np.cumsum(np.hypot(np.diff(tf), np.diff(h)))]
-    t = 0.5 * (np.interp(np.linspace(0, L[-1], n - 1), L, tf) + np.linspace(0, 1, n - 1))   # half equal-length, half even
-    return np.sort(np.r_[t, END_PIN, 1 - END_PIN])            # + one point next to each valley pins the spline's end tangent
+    m = n - 1 if END_PIN > 0 else n + 1
+    t = 0.5 * (np.interp(np.linspace(0, L[-1], m), L, tf) + np.linspace(0, 1, m))   # half equal-length, half even
+    return np.sort(np.r_[t, END_PIN, 1 - END_PIN]) if END_PIN > 0 else t   # optional pin point next to each valley
 
 
 def fusion_bases(T7):
-    """(nz, R, 6, 2) base points for the Fusion tooth profiles: p1, p2 unchanged (shared with the neighbours), the 4 inner base
-    points moved BASE_IN mm towards the inside (sin weights) -> the profile never crosses itself; outer surface unchanged."""
-    B = T7[:, :, :6].copy(); p1, p2, ap = T7[:, :, 0], T7[:, :, 5], T7[:, :, 6]
+    """(nz, R, 3, 2) V base for the Fusion tooth profiles: p1, a point BASE_DEPTH mm below the chord midpoint (inner side),
+    p2. p1, p2 are the valley points of the outer surface (unchanged); the base only closes the profile, it is not visible."""
+    p1, p2, ap = T7[:, :, 0], T7[:, :, 5], T7[:, :, 6]
     un = ap - 0.5 * (p1 + p2); un = un / np.linalg.norm(un, axis=-1, keepdims=True)
-    above = np.maximum(np.sum((B - p1[:, :, None]) * un[:, :, None], -1), 0.0)   # base arc above the chord (convex parts)
-    w = np.sin(np.pi * np.arange(6) / 5.0)
-    return B - (BASE_IN * w[None, None, :] + above)[..., None] * un[:, :, None, :]   # below the chord AND the arc
+    mid = 0.5 * (p1 + p2) - BASE_DEPTH * un
+    return np.stack([p1, mid, p2], 2)
 
 
 def base_at(T7, Tl):
@@ -162,85 +176,108 @@ def base_at(T7, Tl):
 SCRIPT = r'''"""
 Fusion script generated by models/M16_smooth_groove/model.py — {ID}: {TITLE}
 Do not edit the table by hand; re-export from the model instead.
-MODE 'tooth' (default, fast): every tooth = base polyline (p1, 4 base points pulled 0.3 mm inward, p2) + ONE smooth tooth spline p1 -> crest -> p2
-({NPT} + 1 points), one small loft per tooth ({R} lofts); the only edge in a valley is the groove bottom where two teeth meet.
+MODE 'tooth' (default, fast): every tooth = V base (p1 -> point {DEPTH} mm under the tooth -> p2, 2 lines) + ONE smooth tooth
+spline p1 -> crest -> p2 ({NPT} + 1 points), one small loft per tooth ({R} lofts). Even and odd teeth are drawn in separate
+sketches, so neighbouring teeth never touch inside a sketch. A loft that fails is retried in pieces (split in halves down to
+2 sections). Everything is written to {ID}_build_log.txt next to this script.
 MODE 'ring': ONE closed spline through {NP} points per section, one loft (no seams) -- very slow in Fusion (20+ min).
-MODE 'quarter': 4 closed quarter profiles (quarter spline + 2 lines to the axis), 4 lofts -- slow.
 """
-import adsk.core, adsk.fusion, traceback
+import adsk.core, adsk.fusion, traceback, os, time
 
 MODE = 'tooth'
 # per section: (z mm, [points around the lamp, world mm])
 SECTIONS = {SECTIONS}
 BASES = {BASES}
 R, NPT = {R}, {NPT}
+try:
+    LOG = os.path.join(os.path.dirname(os.path.realpath(__file__)), '{ID}_build_log.txt')
+except NameError:
+    LOG = os.path.join(os.path.expanduser('~'), '{ID}_build_log.txt')
 
 
 def run(context):
-    ui = None
+    ui = None; log = []; t0 = time.time()
+    def say(m):
+        log.append(m)
+        try:
+            open(LOG, 'w').write(chr(10).join(log) + chr(10))
+        except:
+            pass
     try:
         app = adsk.core.Application.get(); ui = app.userInterface
         root = adsk.fusion.Design.cast(app.activeProduct).rootComponent
         P3 = lambda p: adsk.core.Point3D.create(p[0] / 10.0, p[1] / 10.0, 0)
-        stacks = [[] for _ in range({{'ring': 1, 'quarter': 4}}.get(MODE, R))]
-        for (z, pts), (_, bases) in zip(SECTIONS, BASES):
+        say('{ID} build, MODE ' + MODE + ', ' + str(len(SECTIONS)) + ' sections, ' + str(R) + ' teeth')
+        stacks = [[] for _ in range(1 if MODE == 'ring' else R)]
+        for si, ((z, pts), (_, bases)) in enumerate(zip(SECTIONS, BASES)):
             pi = root.constructionPlanes.createInput()
             pi.setByOffset(root.xYConstructionPlane, adsk.core.ValueInput.createByReal(z / 10.0))
             plane = root.constructionPlanes.add(pi); plane.isLightBulbOn = False
-            sk = root.sketches.add(plane); sk.isLightBulbOn = False
-            sk.isComputeDeferred = True
-            fs = sk.sketchCurves.sketchFittedSplines
             if MODE == 'tooth':
-                cents = []
-                lines = sk.sketchCurves.sketchLines
-                for k in range(R):
-                    bl = [lines.addByTwoPoints(P3(bases[k][0]), P3(bases[k][1]))]          # base = 5 straight segments
-                    for j in range(2, 6): bl.append(lines.addByTwoPoints(bl[-1].endSketchPoint, P3(bases[k][j])))
-                    c = adsk.core.ObjectCollection.create(); c.add(bl[0].startSketchPoint)
-                    for p in pts[k * NPT + 1:(k + 1) * NPT]: c.add(P3(p))
-                    c.add(bl[-1].endSketchPoint); fs.add(c)
-                    a = pts[k * NPT:(k + 1) * NPT]
-                    cents.append((sum(p[0] for p in a) / len(a) / 10.0, sum(p[1] for p in a) / len(a) / 10.0))
-            elif MODE == 'ring':
+                for par in (0, 1):                       # even / odd teeth in separate sketches
+                    sk = root.sketches.add(plane); sk.isLightBulbOn = False; sk.isComputeDeferred = True
+                    fs = sk.sketchCurves.sketchFittedSplines; lines = sk.sketchCurves.sketchLines
+                    ks = list(range(par, R, 2)); cents = []
+                    for k in ks:
+                        b = bases[k]
+                        bl = [lines.addByTwoPoints(P3(b[0]), P3(b[1]))]
+                        for j in range(2, len(b)): bl.append(lines.addByTwoPoints(bl[-1].endSketchPoint, P3(b[j])))
+                        c = adsk.core.ObjectCollection.create(); c.add(bl[0].startSketchPoint)
+                        for p in pts[k * NPT + 1:(k + 1) * NPT]: c.add(P3(p))
+                        c.add(bl[-1].endSketchPoint); fs.add(c)
+                        q = pts[k * NPT:(k + 1) * NPT] + [b[1]]
+                        xs = [p[0] for p in q]; ys = [p[1] for p in q]
+                        cents.append(((min(xs) + max(xs)) / 20.0, (min(ys) + max(ys)) / 20.0))
+                    sk.isComputeDeferred = False
+                    profs = []
+                    for pr in sk.profiles:
+                        bb = pr.boundingBox
+                        profs.append(((bb.minPoint.x + bb.maxPoint.x) / 2, (bb.minPoint.y + bb.maxPoint.y) / 2, pr))
+                    if len(profs) != len(ks):
+                        say('section %d z %.1f %s: %d profiles for %d teeth' % (si, z, 'odd' if par else 'even', len(profs), len(ks)))
+                    for k, (cx, cy) in zip(ks, cents):  # match each tooth to its profile by bounding-box centre
+                        best = min(profs, key=lambda q: (q[0] - cx) ** 2 + (q[1] - cy) ** 2)
+                        d = ((best[0] - cx) ** 2 + (best[1] - cy) ** 2) ** 0.5 * 10
+                        if d > 0.5: say('section %d z %.1f tooth %d: nearest profile %.2f mm off' % (si, z, k, d))
+                        stacks[k].append(best[2])
+            else:
+                sk = root.sketches.add(plane); sk.isLightBulbOn = False; sk.isComputeDeferred = True
                 c = adsk.core.ObjectCollection.create()
                 for p in pts: c.add(P3(p))
-                s = fs.add(c); s.isClosed = True
-            else:
-                n = len(pts) // 4; o = sk.sketchPoints.add(adsk.core.Point3D.create(0, 0, 0))
-                for q in range(4):
-                    c = adsk.core.ObjectCollection.create()
-                    for p in pts[q * n:(q + 1) * n] + [pts[((q + 1) * n) % len(pts)]]: c.add(P3(p))
-                    s = fs.add(c)
-                    sk.sketchCurves.sketchLines.addByTwoPoints(o, s.startSketchPoint)
-                    sk.sketchCurves.sketchLines.addByTwoPoints(s.endSketchPoint, o)
-            sk.isComputeDeferred = False
-            if MODE == 'tooth':
-                profs = []
-                for pr in sk.profiles:
-                    bb = pr.boundingBox
-                    profs.append(((bb.minPoint.x + bb.maxPoint.x) / 2, (bb.minPoint.y + bb.maxPoint.y) / 2, pr))
-                for k, (cx, cy) in enumerate(cents):      # match each tooth to its profile by centre
-                    stacks[k].append(min(profs, key=lambda q: (q[0] - cx) ** 2 + (q[1] - cy) ** 2)[2])
-            elif MODE == 'ring':
+                s = sk.sketchCurves.sketchFittedSplines.add(c); s.isClosed = True
+                sk.isComputeDeferred = False
                 stacks[0].append(max(sk.profiles, key=lambda pr: pr.areaProperties().area))
-            else:
-                profs = sorted(sk.profiles, key=lambda pr: -pr.areaProperties().area)[:4]
-                for q in range(4):                        # match quarter q by the angle of its centroid
-                    a = [p for p in pts[(len(pts) // 4) * q:(len(pts) // 4) * (q + 1)]]
-                    cx = sum(p[0] for p in a) / len(a) / 10.0; cy = sum(p[1] for p in a) / len(a) / 10.0
-                    best = min(profs, key=lambda pr: (pr.areaProperties().centroid.x - cx) ** 2 + (pr.areaProperties().centroid.y - cy) ** 2)
-                    stacks[q].append(best)
-        lofts = root.features.loftFeatures; ok = 0
-        for st in stacks:
+        say('sketches done in %.0f s' % (time.time() - t0))
+        lofts = root.features.loftFeatures
+
+        def build(k, secs, i0):                          # loft; on failure split in halves (shared section) down to 2 sections
             li = lofts.createInput(adsk.fusion.FeatureOperations.NewBodyFeatureOperation); li.isSolid = True
-            for pr in st: li.loftSections.add(pr)
+            for pr in secs: li.loftSections.add(pr)
             try:
-                lofts.add(li); ok += 1
-            except:
-                pass
-        ui.messageBox('{ID} ({{}} mode): {{}} of {{}} lofts built through {NSEC} sections. Run DumpCanvas to measure.'.format(MODE, ok, len(stacks)))
+                lofts.add(li); return 1, 0
+            except Exception as e:
+                msg = str(e).strip().splitlines()[-1][:160] if str(e).strip() else 'error'
+                if len(secs) <= 2:
+                    say('tooth %d sections %d-%d (z %.1f-%.1f): FAILED: %s' % (k, i0, i0 + len(secs) - 1, SECTIONS[i0][0], SECTIONS[i0 + len(secs) - 1][0], msg))
+                    return 0, 1
+                say('tooth %d sections %d-%d: loft failed (%s) -> split' % (k, i0, i0 + len(secs) - 1, msg))
+                m = len(secs) // 2
+                a = build(k, secs[:m + 1], i0); b = build(k, secs[m:], i0 + m)
+                return a[0] + b[0], a[1] + b[1]
+
+        whole = 0; split = []; holes = []
+        for k, st in enumerate(stacks):
+            ok, bad = build(k, st, 0)
+            if ok == 1 and bad == 0: whole += 1
+            else: split.append(k)
+            if bad: holes.append(k)
+        say('lofts done in %.0f s: %d of %d teeth in one loft, %d split into pieces %s, teeth with a missing piece: %s'
+            % (time.time() - t0, whole, len(stacks), len(split), split, holes or 'none'))
+        ui.messageBox('{ID} (%s mode): %d of %d teeth in one loft; split: %s; missing pieces: %s.%sLog: %s%sRun DumpCanvas to measure.'
+                      % (MODE, whole, len(stacks), split or 'none', holes or 'none', chr(10), LOG, chr(10)))
     except:
-        if ui: ui.messageBox('Failed:\n{{}}'.format(traceback.format_exc()))
+        say('Failed: ' + traceback.format_exc())
+        if ui: ui.messageBox('Failed:' + chr(10) + traceback.format_exc())
 '''
 
 
@@ -264,7 +301,7 @@ def export_fusion(p=None):
     secs = [f"    ({round(float(z), 4)}, {[r5(q) for q in PTS[i]]!r})" for i, z in enumerate(zs)]
     FB = fusion_bases(T7)
     bases = [f"    ({round(float(z), 4)}, {[[r5(q) for q in FB[i, k]] for k in range(R)]!r})" for i, z in enumerate(zs)]
-    code = SCRIPT.format(ID=ID, TITLE=TITLE, R=R, NPT=NPT, NP=PTS.shape[1], NSEC=len(zs),
+    code = SCRIPT.format(ID=ID, TITLE=TITLE, R=R, NPT=NPT, DEPTH=BASE_DEPTH, NP=PTS.shape[1], NSEC=len(zs),
                          SECTIONS="[" + nl + ("," + nl).join(secs) + "," + nl + "]",
                          BASES="[" + nl + ("," + nl).join(bases) + "," + nl + "]")
     out = os.path.join(HERE, 'fusion', ID); os.makedirs(out, exist_ok=True)
