@@ -384,3 +384,16 @@ order: (1) line count, (2) **axis hit**, (3) line match, then F1 / outline.
 - E (from snap_r1; MERGE only, no relaxation): front axis 89.3 % (S01–S02 52 / 63 — merge alone does NOT fix the bottom; the
   smoothness limits block it), **count 80 %** (best so far), match 89.6 %, F1 88.7 / 74.6, bend 0.022, width 0.75–1.30.
   icp_field_axisE.json.
+
+### 2026-12-14 — S19: the drawing's top lines are faint, the "top ramp" rule was compensating
+- Axis S19 failed in every fit (41–60 %). With the top pen ramp off (`ICP_PEN_TOP=175,1.1` = constant 1.1 mm) fit D's
+  front axis S19 = **100 %** (total 93.9 → 98.2 %), match 90.3 → 91.1 %, but the S19 line count fell to 0 %.
+- Cause (`top_density.py`, `top_S19_drawing.png`): the front drawing's top is not pure black lines — lines fade towards the
+  top (peak darkness median ~15–30 mid-height, 90 in S19; grey peaks >= 128: S17 5 %, S18 11 %, S19 21 %) and where lines are
+  densest (left, x/hw ~ -0.6) they blur into a grey band. The dark mask (img < 128, used by line count / match) drops them:
+  1.0 drawn line per row vs 5–6 model lines there. The 2.2 mm ramp merged model lines to imitate that loss. These are real
+  lines (thin / anti-aliased / unresolved), not missing ones.
+- With drawn lines from the contrast PEAKS (`axis_check.py` `AXIS_DRAWN=peaks`, peak_lines(): prominence 25, as D['points'])
+  and NO ramp: the hole is gone (4.5–6.9 drawn vs 5–6 model per row, all bins within ~1 line); fit D: front axis 98.2 %
+  (S19 100), count 78 % (S18 65, S19 52), match 90.9 %, F1 90.4. Peaks also move the count elsewhere (S01 75→89, S06
+  58→78, S07 37→59 better; S13 72→65, S14 59→51, S16 46→38, S17 74→53 worse) — to check (thick strokes holding 2 lines?).
