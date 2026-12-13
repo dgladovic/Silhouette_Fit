@@ -29,3 +29,19 @@
   asymmetric triangle (same line positions as M16 by construction): count 41–52 %, match 59–68 %, F1 63–69 — the steep faces
   hide many lines. None beats M16 (73 % / 83.1 % / 82.8) WITHOUT a refit; a fair test needs the layout refitted for the
   triangle model (ICP residuals for lines at valley + apex).
+
+## 2026-12-13 — missing teeth fixed (Fusion profiles no longer cross themselves)
+- Cause found (`work/probes/lines/m16_dipcheck.py`, every tooth of every section, spline-vs-spline like Fusion): in 544 of 2760
+  tooth profiles the tooth spline ran below its base spline (up to 0.15 mm; mostly wide-groove teeth 47–72, z 105–140):
+  the surface is measured from the chord while the base follows the convex arc, and the smooth tooth stays flat near the
+  valley; plus spline end-tangent dips right next to the valleys. Fusion tolerated most; 2 lofts failed (F6-1: 90/92).
+- Fix (export only; the fitted outer surface is unchanged):
+  - base = 5 STRAIGHT segments through p1, the 4 base points pulled below both the chord and the base arc (0.3 mm x sin
+    weights + the arc height above the chord), p2;
+  - tooth spline points: NPT 14, half equal-length / half even spacing, plus one pin point next to each valley (t 0.012 /
+    0.988) fixing the spline's end tangent.
+  - Result: 0 of 2760 profiles cross (smallest clearance 15.7 µm); Fusion spline vs true tooth max 33 µm (median 4).
+  - Tried and dropped: measuring the tooth from the base arc (+0.02 mm) — no crossings either, but the crests at the lobe
+    tips rise ~0.2 mm and the front outline error goes 0.085 → 0.228 mm.
+- Re-checked as built: count 73 %, match 83.1 %, front F1 82.8, 3/4 74.8, outline 0.084 / 0.349 mm (unchanged).
+  Script re-exported (1127 KB, compiles). Needs a new Fusion build (expect 92 of 92 lofts).

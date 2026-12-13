@@ -105,7 +105,14 @@ def surface(shape, st, prof, Z, phase=0.0, teeth=None):
             loc = np.where(tt <= w0, tt * w / w0, w + (tt - w0) * (0.5 - w) / (0.5 - w0))
             T = np.where(t[None, None, :] <= 0.5, loc, 1 - loc)
     nrm = (ap - 0.5 * (p1 + p2)) * prof.get('Hrel', 1.0)
-    xy = p1[:, :, None] + T[..., None] * (p2 - p1)[:, :, None] + h[None, None, :, None] * nrm[:, :, None]
+    if prof.get('arcbase') is not None:                      # M16 fix: height from the base curve, + clearance (mm)
+        x = np.clip(np.broadcast_to(T, p1.shape[:2] + (len(t),)) * 5.0, 0, 5 - 1e-9); j = np.floor(x).astype(int); fr = (x - j)[..., None]
+        zi = np.arange(A.shape[0])[:, None, None]; ri = np.arange(A.shape[1])[None, :, None]
+        base = A[zi, ri, j] * (1 - fr) + A[zi, ri, j + 1] * fr
+        un = nrm / np.linalg.norm(nrm, axis=-1, keepdims=True)
+        xy = base + h[None, None, :, None] * nrm[:, :, None] + float(prof['arcbase']) * np.sin(np.pi * T)[..., None] * un[:, :, None]
+    else:
+        xy = p1[:, :, None] + T[..., None] * (p2 - p1)[:, :, None] + h[None, None, :, None] * nrm[:, :, None]
     P = np.concatenate([xy, np.broadcast_to(Z[:, None, None, None], xy.shape[:-1] + (1,))], -1)
     return P, (t, T), cr, A.shape[1]
 

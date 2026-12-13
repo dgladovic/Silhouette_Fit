@@ -104,7 +104,8 @@ def prof(g, M=12, GW=None):
         return dict(g=g, asym=True, creases=('bottom', 'apex'), contours=True, M=8, gmap=gmap(GW) if GW is not None else None)
     if ROUND:
         hs, p = map(float, ROUND.split(','))
-        return dict(g=g, hs=hs, p=p, creases=('shoulder',), contours=True, M=8, gmap=gmap(GW), sigma=SIGMA)
+        return dict(g=g, hs=hs, p=p, creases=('shoulder',), contours=True, M=8, gmap=gmap(GW), sigma=SIGMA,
+                    arcbase=float(os.environ['ICP_ARCBASE']) if os.environ.get('ICP_ARCBASE') else None)
     return dict(RD.SHARP, M=M, creases=('tlines',), tlines=tl(g))
 
 
