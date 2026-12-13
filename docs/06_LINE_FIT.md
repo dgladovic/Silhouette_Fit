@@ -281,3 +281,16 @@ edges), local bulges, twist not smooth. → M15b:
     the photo grooves, M15b on crests in the right half). Top: M14 drifts +0.1 → +0.3 rib with height (S12–S18) = a real offset.
   - Conclusion: the drawing's bottom irregularity is illustration style; the top mismatch is partly real geometry
     (spacing / slant + drift). The photo shows the side at az 71.5°, which overlaps mostly the 3/4 view, not the front.
+- **Photo as a third view** (`work/probes/lines/photo_view.py`; `icp_field.py` `ICP_PHOTO` = update weight, `ICP_PHOTO_SCORE`;
+  `PHOTO_CAM`): brightness f = 1 cycle/rib component in 4-rib windows along rows, circular mean per cell (10 mm x 4 ribs; window
+  phases alone are noise). Sign checked (model +0.2 rib → offset −0.19). Cell agreement (|offset| < 0.15 rib):
+  M14 36 %, c210_final 37 %, pen146 35 %, rules 37 % (mean |offset| 0.22–0.23 rib for all) — the offsets are a SMOOTH field
+  drifting with height by up to ~1 rib, the same for every layout; the agent's "M14 bottom within 0.06 rib" was a row
+  average of opposite offsets (M14 is 0.2–0.48 off at ribs 52–60, S03–S05).
+- Camera refined with the ribs (`work/probes/photos/calib_ribs.py` → camera_2_ribs.json, silhouette kept ≤ 0.9 mm): mean |offset|
+  0.228 → 0.194, agreement 36 → 45 %; structure remains (0.17–0.28 rib at S03–S13) → not a camera effect.
+- **Photo vs drawings conflict:** ICP with the photo at weight 1: photo 26 → 29 %, drawings unchanged. Weight 20 (photo
+  dominant): photo 26 → 66 %, but front F1 82.7 → 65.6, 3/4 74.7 → 70.9, count 70 → 61 %. The 3/4 drawing shows roughly the
+  same side as the photo and also loses → the photo (2.webp) and the two drawings disagree about the rib layout on the same
+  surface (by up to ~1 rib over the height). Possible causes: the photographed lamp is another size variant / production
+  version, or the illustrations were drawn from a different model. Which reference is the truth is a user decision.

@@ -1,0 +1,13 @@
+  eval 10: best 0.228  (22 s)
+  eval 20: best 0.228  (43 s)
+  eval 30: best 0.226  (65 s)
+  eval 40: best 0.209  (87 s)
+  eval 50: best 0.201  (110 s)
+  eval 60: best 0.196  (133 s)
+  eval 70: best 0.196  (155 s)
+  eval 80: best 0.195  (178 s)
+  eval 90: best 0.195  (202 s)
+  eval 100: best 0.194  (225 s)
+start: mean |off| 0.228  ok 36 %  silhouette 0.73 mm
+BEST : mean |off| 0.194  ok 45 %  silhouette 0.86 mm  cam [71.4103, 9.243, 4.3288, 670.4772, 1142.0001, 0.0005, 1.0]
+per seg |off|: 0.07 0.11 0.18 0.23 0.27 0.24 0.23 0.19 0.17 0.21 0.27 0.28 0.24 0.16 0.14 0.15 0.18 0.18 0.12

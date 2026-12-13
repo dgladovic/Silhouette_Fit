@@ -106,6 +106,8 @@ def prof(g, M=12, GW=None):
 
 
 FACING = float(os.environ.get('ICP_FACING', 0))
+W_PHOTO = float(os.environ.get('ICP_PHOTO', 0))                             # photo (2.webp) as a third view: update weight
+W_PHOTO_SCORE = float(os.environ.get('ICP_PHOTO_SCORE', 0.3))              # photo phase_ok weight in the score
 PEN_TOP = tuple(float(x) for x in os.environ['ICP_PEN_TOP'].split(',')) if os.environ.get('ICP_PEN_TOP') else None   # 'z0,pen_mm_at_190'                             # contour rule: draw only where facing < this
 
 
@@ -192,8 +194,14 @@ def smooth(M, W, sig=1.0):
     return np.where(Ws > 5, S / np.maximum(Ws, 1e-9), 0.0), Ws
 
 
-def score(mf, m3):
-    return mf['f1'] + W34_SCORE * m3['f1'] + (W_COUNT * mf['count']['within1'] if (PEN_MM > 0 or FACING > 0) else 0.0)
+def photo_eval(F, GW, g):
+    import photo_view as PV
+    Rp = PV.render(F, GW, g); return PV.score_cells(F, GW, g, Rr=Rp), PV.cells(F, GW, g, Rr=Rp)
+
+
+def score(mf, m3, ps=None):
+    return (mf['f1'] + W34_SCORE * m3['f1'] + (W_PHOTO_SCORE * ps['phase_ok'] if ps is not None else 0.0)
+            + (W_COUNT * mf['count']['within1'] if (PEN_MM > 0 or FACING > 0) else 0.0))
 
 
 if __name__ == '__main__':
@@ -219,13 +227,20 @@ if __name__ == '__main__':
     if HOLD:
         h0f = holdout_recall('front', Rf, 0.5); h03 = holdout_recall('v34', R3, 0.6)
         print(f"  start recall held-out / fitted blocks: front {h0f[0]:.1f} / {h0f[1]:.1f}   3/4 {h03[0]:.1f} / {h03[1]:.1f}", flush=True)
-    best = (score(mf, m3), F.copy(), g, d34, mf, m3, Rf, None if GW is None else GW.copy())
+    ps, pc = photo_eval(F, GW, g) if W_PHOTO > 0 else (None, None)
+    if ps is not None: print(f"start PHOTO ok {ps['phase_ok']:.0f} %  mean |off| {ps['mean_abs']:.3f}", flush=True)
+    best = (score(mf, m3, ps), F.copy(), g, d34, mf, m3, Rf, None if GW is None else GW.copy())
     lam = 0.8
     for it in range(int(os.environ.get('ICP_IT', 14))):
         sf, zf, rf, pf_ = residuals('front', Rf, g, GW); s3, z3, r3, p3_ = residuals('v34', R3, g, GW)
         Mf, Wf = cells(sf, zf, rf); M3, W3 = cells(s3, z3, r3)
         Sf, Wfs = smooth(Mf, Wf); S3, W3s = smooth(M3, W3)
-        upd = (W_FRONT * Wfs * Sf + W3s * S3) / np.maximum(W_FRONT * Wfs + W3s, 1e-9)
+        if W_PHOTO > 0:                                   # photo cells: circular offsets per knot, weight scaled to the front's
+            Sp, Wp = pc; Wp = np.where((Wp > 0) & (np.abs(Sp) < 0.35), np.median(Wfs[Wfs > 0]) if (Wfs > 0).any() else 1.0, 0.0)
+            Sps, Wps = smooth(np.where(Wp > 0, Sp, 0.0), Wp)
+        else:
+            Sps, Wps = 0.0, 0.0
+        upd = (W_FRONT * Wfs * Sf + W3s * S3 + W_PHOTO * Wps * Sps) / np.maximum(W_FRONT * Wfs + W3s + W_PHOTO * Wps, 1e-9)
         both = (Wfs > 50) & (W3s > 50)
         dd = float(np.average(S3[both] - Sf[both], weights=np.minimum(Wfs, W3s)[both])) if both.any() else 0.0
         if GFIELD:
@@ -243,13 +258,14 @@ if __name__ == '__main__':
         Fn, dn = F + lam * upd, d34 + lam * dd
         Fn, GWn = reg(Fn, GWn)
         Rfn, mfn = run_view('front', Fn, gn, dn, GWn); R3n, m3n = run_view('v34', Fn, gn, dn, GWn)
-        ok = score(mfn, m3n) > best[0]
+        psn, pcn = photo_eval(Fn, GWn, gn) if W_PHOTO > 0 else (None, None)
+        ok = score(mfn, m3n, psn) > best[0]
         gtxt = f"GW {GWn.min():.2f}..{GWn.max():.2f}" if GFIELD else f"g {gn:.3f}"
         print(f" it {it:2d} lam {lam:.2f}: COUNT ok {mfn['count']['within1']:.0f} % diff {mfn['count']['bias']:+.2f}  front F1 {mfn['f1']:.1f} (rec {mfn['recall']:.1f} prec {mfn['precision']:.1f})  3/4 F1 {m3n['f1']:.1f}  "
-              f"{gtxt} d34 {dn:+.3f}  |upd| {np.abs(upd).mean():.3f}  {'kept' if ok else 'rejected'}", flush=True)
+              f"{gtxt} d34 {dn:+.3f}  |upd| {np.abs(upd).mean():.3f}" + (f"  PHOTO ok {psn['phase_ok']:.0f} % |off| {psn['mean_abs']:.3f}" if psn is not None else "") + f"  {'kept' if ok else 'rejected'}", flush=True)
         if ok:
-            F, g, d34, Rf, R3, mf, m3, GW = Fn, gn, dn, Rfn, R3n, mfn, m3n, GWn
-            best = (score(mf, m3), F.copy(), g, d34, mf, m3, Rf, None if GW is None else GW.copy())
+            F, g, d34, Rf, R3, mf, m3, GW = Fn, gn, dn, Rfn, R3n, mfn, m3n, GWn; ps, pc = psn, pcn
+            best = (score(mf, m3, ps), F.copy(), g, d34, mf, m3, Rf, None if GW is None else GW.copy())
         else:
             lam *= 0.5
             if lam < 0.1: break
