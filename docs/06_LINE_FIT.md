@@ -110,3 +110,26 @@ Scripts in `work/probes/lines/`: `diag34.py`, `quarter_phase.py`, `ribmap.py` (+
    front F1@0.5 63.4 -> **67.8 %**, 3/4 F1@0.6 59.4 -> **76.4 %** (a 1.06, g 0.29, d34 0.32, phases -0.33/-0.47/+0.10/-0.10).
    Not yet 80 % on the front. Open: d34 conflicts with the "3/4 camera fixed" decision (needs the user's call);
    per-quarter (non-4-fold) ribs mean Fusion would have to build all 4 quarters.
+
+## 2026-12-13 (2) — front-first layout field + real rounded-groove ribs: front 63.4 -> 77 %
+`work/probes/lines/icp_field.py` (env: ICP_DU/ICP_DZ knot spacing, ICP_LINES pair|three, ICP_ROUND 'hs,p', ICP_START, ICP_TAG):
+every rib shifts along the section by a smooth field delta(u, z); fitted by ICP in surface coordinates (residual of drawn
+points to the nearest groove line, cell medians, Gaussian smoothing), FRONT drives the field, 3/4 fills unseen cells
+(weight 1/5) and sets d34; steps kept only if front F1 + 0.3 x 3/4 F1 improves.
+| model (all: M14 surface + field) | front F1@0.5 | front F1@0.3 | 3/4 F1@0.6 |
+|---|---|---|---|
+| M14 (active) | 63.4 | ~51 | 59.4 |
+| pair_fit (4 quarter phases + drift) | 67.5 | – | 76.1 |
+| field 2 ribs x 10 mm, pair lines (`icp_field.json`) | 73.9 | 60.8 | 74.8 |
+| field 1 rib x 5 mm, pair lines (`icp_field_fine.json`) | 74.8 | 66.3 | 76.0 |
+| same field, REAL groove geometry g 0.27 hs 0.3 p 2.5 + crest contours | 76.5 | 68.4 | 76.1 |
+| same, profile hs 0.3 p 4 H x1.0 (best of a 27-profile scan) | **77.1** | **69.3** | – |
+- Three lines per rib (pair + crest line at 0.5): recall 84 % but precision 60 % -> F1 70.4; crest line drawn only in
+  patches (mostly z > 140), not explained by surface facing (tested tau 0.5–0.9: no gain). Left out.
+- Contours matter with real geometry (without them 70–72 %): the crest outlines are part of the drawing.
+- Weakest heights: S11–S14 (z 100–140), recall 66–72 %. The drawing shows grey shaded bands at folds there.
+- Caveats: the field has ~3.6k values fitted to the same drawing (smoothed; the 3/4, mostly not driving it, also rose
+  59 -> 76 %). Fusion would need all 4 quarters + the embedded tooth table + a groove profile. d34 (+0.26 rib, 3/4 only)
+  still needs the user's decision (camera fixed rule).
+- **Decision (user, 2026-12-13): the 3/4-only offset d34 is ALLOWED** (one orientation number for the 3/4 view; the 3/4
+  camera itself stays fixed). Turn the field into a candidate (M15) only after a noticeable further improvement.

@@ -203,3 +203,6 @@ Rib-line check made two-sided (recall + precision → F1); M14 F1 50.8 % at 0.3 
 
 - 2026-12-13: rib map in model coordinates -> real rib drift (~0.67 rib over the height, upper half), drawn lines are groove
   PAIRS (~0.25 rib apart), quarters not identical. Pair model joint fit: front F1@0.5 67.8 %, 3/4 76.4 %. Details docs/06. Active model unchanged (M14).
+
+- 2026-12-13 (2): front-first rib layout field (icp_field.py) + real rounded-groove ribs: front F1@0.5 63.4 -> 77.1 %, @0.3 ~51 -> 69.3 %,
+  3/4 59.4 -> 76 %. Not yet 80 %; weakest S11–S14. Probe only, active model unchanged (M14). Details docs/06.

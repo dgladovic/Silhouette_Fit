@@ -1,0 +1,151 @@
+"""Front-first rib layout field (2026-12-13).
+Every rib may shift along the section by delta(u, z) (u = rib position around the lamp in M14 rib units, z height), a smooth
+field on knots every 2 ribs x 10 mm. Lines = groove PAIR at t = +-g/2 around each valley (sharp M14 surface for visibility).
+Fit = ICP in surface coordinates: map drawn points onto the model, residual to the nearest pair line, smoothed cell medians
+-> field update. FRONT drives the field; the 3/4 fills cells the front does not see (weight 1/5) and sets one 3/4-only
+offset d34. A step is kept only if front F1 + 0.3 * 3/4 F1 improves (else the step is halved).
+Start = pair_fit.json (per-quarter phases + drift)."""
+import os, sys, json, time, warnings, numpy as np, cv2
+from scipy.ndimage import gaussian_filter
+warnings.filterwarnings('ignore')
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import lines as L, rounded as RD, geometry as G, drift_test as DT
+from scan_rounded import SH, ST, cam, views
+
+Z = np.arange(0.0, 190.0 + 1e-9, L.DZ)
+Q0 = G.points(SH, Z, ST, built=True)
+A0 = np.concatenate([Q0 @ G.QROT[q].T for q in range(4)], axis=1)          # (nz, R, 7, 2) M14 layout
+NZ, R = A0.shape[:2]; N = R // 4
+B = A0[:, :, :5].reshape(NZ, R * 5, 2)                                     # base polyline, 5 pts per rib (u = k + j/5)
+HV = np.linalg.norm(A0[:, :, 6] - 0.5 * (A0[:, :, 0] + A0[:, :, 5]), axis=-1)  # apex height per tooth
+_ch = A0[:, :, 5] - A0[:, :, 0]; _pp = np.stack([_ch[..., 1], -_ch[..., 0]], -1)
+SGN = np.sign(np.mean(np.sum(_pp * (A0[:, :, 6] - 0.5 * (A0[:, :, 0] + A0[:, :, 5])), -1)))
+DU = float(os.environ.get('ICP_DU', 2)); DZK = float(os.environ.get('ICP_DZ', 10))
+LINES = os.environ.get('ICP_LINES', 'pair')                                 # 'pair' or 'three' (pair + crest at 0.5)
+TAG = os.environ.get('ICP_TAG', '')
+UK = np.arange(0, R, DU); ZK = np.arange(0, 190 + 1e-9, DZK)               # field knots (default 46 x 20)
+W_FRONT, W34_SCORE = 5.0, 0.3
+
+
+def field_at(F, u, z):
+    """bilinear, periodic in u. F (len UK, len ZK); u, z broadcastable arrays."""
+    fu = (np.asarray(u) % R) / DU; i0 = np.floor(fu).astype(int); a = fu - i0; i1 = (i0 + 1) % len(UK); i0 %= len(UK)
+    fz = np.clip(np.asarray(z) / DZK, 0, len(ZK) - 1 - 1e-9); j0 = np.floor(fz).astype(int); b = fz - j0
+    return (F[i0, j0] * (1 - a) * (1 - b) + F[i1, j0] * a * (1 - b) + F[i0, j0 + 1] * (1 - a) * b + F[i1, j0 + 1] * a * b)
+
+
+def teeth(F, extra=0.0):
+    k = np.arange(R + 1)
+    d = field_at(F, k[None, :], Z[:, None]) + extra                         # (nz, R+1) valley shifts
+    u0 = k[None, :-1] + d[:, :-1]; u1 = k[None, 1:] + d[:, 1:]
+    uj = u0[..., None] + (u1 - u0)[..., None] * (np.arange(6) / 5.0)        # (nz, R, 6)
+    x = uj * 5.0; i0 = np.floor(x).astype(int); fr = (x - i0)[..., None]
+    zi = np.arange(NZ)[:, None, None]
+    P = B[zi, i0 % (R * 5)] * (1 - fr) + B[zi, (i0 + 1) % (R * 5)] * fr     # (nz, R, 6, 2)
+    p1, p2 = P[:, :, 0], P[:, :, 5]; ch = p2 - p1
+    pp = SGN * np.stack([ch[..., 1], -ch[..., 0]], -1); pp /= np.linalg.norm(pp, axis=-1, keepdims=True)
+    apex = 0.5 * (p1 + p2) + HV[..., None] * pp
+    return np.concatenate([P, apex[:, :, None]], 2)
+
+
+def tl(g):
+    return [-g / 2, g / 2] + ([0.5] if LINES == 'three' else [])
+
+
+ROUND = os.environ.get('ICP_ROUND')                                         # 'hs,p' -> real rounded-groove geometry
+
+
+def prof(g, M=12):
+    if ROUND:
+        hs, p = map(float, ROUND.split(','))
+        return dict(g=g, hs=hs, p=p, creases=('shoulder',), contours=True, M=8)
+    return dict(RD.SHARP, M=M, creases=('tlines',), tlines=tl(g))
+
+
+def run_view(view, F, g, d34):
+    V, D, th = views()[view]
+    Rr = RD.render(SH, ST, view, cam, prof(g), V=V, teeth=teeth(F, d34 if view == 'v34' else 0.0))
+    return Rr, RD.metric(Rr, D, th)
+
+
+def residuals(view, Rr, g):
+    V, D, th = views()[view]; K = RD.K; dp = D['points']
+    r = np.clip((dp[:, 1] * K).astype(int), 0, Rr['sbuf'].shape[0] - 1); c = np.clip((dp[:, 0] * K).astype(int), 0, Rr['sbuf'].shape[1] - 1)
+    s = Rr['sbuf'][r, c].astype(float)
+    z = V['z_of_row'](dp[:, 1].astype(int)) if V['z_of_row'] is not None else Rr['zbuf'][r, c].astype(float)
+    ok = np.isfinite(s) & np.isfinite(z); s, z = s[ok], z[ok]
+    t = s % 1.0
+    rr = np.stack([((t - x + 0.5) % 1.0) - 0.5 for x in tl(g)], 1)          # residual to each line (wrapped)
+    k = np.argmin(np.abs(rr), 1); res = rr[np.arange(len(t)), k]
+    use_p = k == 1                                                           # +g/2 line (k 0 = -g/2, k 2 = crest)
+    inl = (np.abs(res) < 0.12) & (k < 2 if LINES == 'pair' else True)
+    return s[inl], z[inl], res[inl], use_p[inl]
+
+
+def cells(s, z, res):
+    iu = np.round(s / DU).astype(int) % len(UK); iz = np.clip(np.round(z / DZK).astype(int), 0, len(ZK) - 1)
+    M = np.zeros((len(UK), len(ZK))); W = np.zeros_like(M)
+    key = iu * len(ZK) + iz
+    for kk in np.unique(key):
+        m = key == kk
+        if m.sum() >= 20: M.flat[kk] = np.median(res[m]); W.flat[kk] = m.sum()
+    return M, W
+
+
+def smooth(M, W, sig=1.0):
+    pad = lambda a: np.concatenate([a[-3:], a, a[:3]], 0)
+    S = gaussian_filter(pad(M * W), sig)[3:-3]; Ws = gaussian_filter(pad(W), sig)[3:-3]
+    return np.where(Ws > 5, S / np.maximum(Ws, 1e-9), 0.0), Ws
+
+
+def score(mf, m3):
+    return mf['f1'] + W34_SCORE * m3['f1']
+
+
+if __name__ == '__main__':
+    t0 = time.time()
+    pf = json.load(open(os.path.join(HERE, 'pair_fit.json')))
+    ph, a, g, d34 = pf['x'][:4], pf['x'][4], pf['x'][5], pf['x'][6]
+    F = np.array([[ph[int(u) // N] + a * np.interp(z, DT.ZK, DT.DK) for z in ZK] for u in UK])
+    if os.environ.get('ICP_START'):                                          # start from an earlier field (resampled)
+        e = json.load(open(os.path.join(HERE, os.environ['ICP_START'])))
+        Fe, UKe, ZKe = np.array(e['F']), np.array(e['UK']), np.array(e['ZK'])
+        DUe = UKe[1] - UKe[0]; DZe = ZKe[1] - ZKe[0]
+        def fe(u, z):
+            fu = (u % R) / DUe; i0 = int(np.floor(fu)); a_ = fu - i0; i1 = (i0 + 1) % len(UKe); i0 %= len(UKe)
+            fz = min(z / DZe, len(ZKe) - 1 - 1e-9); j0 = int(np.floor(fz)); b_ = fz - j0
+            return Fe[i0, j0] * (1 - a_) * (1 - b_) + Fe[i1, j0] * a_ * (1 - b_) + Fe[i0, j0 + 1] * (1 - a_) * b_ + Fe[i1, j0 + 1] * a_ * b_
+        F = np.array([[fe(u, z) for z in ZK] for u in UK]); g, d34 = e['g'], e['d34']
+    Rf, mf = run_view('front', F, g, d34); R3, m3 = run_view('v34', F, g, d34)
+    print(f"start (pair_fit): front F1 {mf['f1']:.1f}  3/4 F1 {m3['f1']:.1f}", flush=True)
+    best = (score(mf, m3), F.copy(), g, d34, mf, m3, Rf)
+    lam = 0.8
+    for it in range(int(os.environ.get('ICP_IT', 14))):
+        sf, zf, rf, pf_ = residuals('front', Rf, g); s3, z3, r3, _ = residuals('v34', R3, g)
+        Mf, Wf = cells(sf, zf, rf); M3, W3 = cells(s3, z3, r3)
+        Sf, Wfs = smooth(Mf, Wf); S3, W3s = smooth(M3, W3)
+        upd = (W_FRONT * Wfs * Sf + W3s * S3) / np.maximum(W_FRONT * Wfs + W3s, 1e-9)
+        both = (Wfs > 50) & (W3s > 50)
+        dd = float(np.average(S3[both] - Sf[both], weights=np.minimum(Wfs, W3s)[both])) if both.any() else 0.0
+        kp = pf_; km = ~pf_ & (np.abs(((sf % 1) - (1 - g / 2) + 0.5) % 1 - 0.5) < 0.12)
+        dg = float(np.mean(rf[kp]) - np.mean(rf[km])) if kp.any() and km.any() else 0.0
+        Fn, gn, dn = F + lam * upd, float(np.clip(g + lam * dg, 0.05, 0.45)), d34 + lam * dd
+        Rfn, mfn = run_view('front', Fn, gn, dn); R3n, m3n = run_view('v34', Fn, gn, dn)
+        ok = score(mfn, m3n) > best[0]
+        print(f" it {it:2d} lam {lam:.2f}: front F1 {mfn['f1']:.1f} (rec {mfn['recall']:.1f} prec {mfn['precision']:.1f})  3/4 F1 {m3n['f1']:.1f}  "
+              f"g {gn:.3f} d34 {dn:+.3f}  |upd| {np.abs(upd).mean():.3f}  {'kept' if ok else 'rejected'}", flush=True)
+        if ok:
+            F, g, d34, Rf, R3, mf, m3 = Fn, gn, dn, Rfn, R3n, mfn, m3n; best = (score(mf, m3), F.copy(), g, d34, mf, m3, Rf)
+        else:
+            lam *= 0.5
+            if lam < 0.1: break
+    _, F, g, d34, mf, m3, Rf = best
+    print(f"\nresult: front F1@0.5 {mf['f1']:.1f} (recall {mf['recall']:.1f}, precision {mf['precision']:.1f});  3/4 F1@0.6 {m3['f1']:.1f}")
+    print("front recall per segment S01..S19:", ' '.join('--' if v is None else f"{v:.0f}" for v in mf['seg']))
+    V, D, _ = views()['front']; mf3 = RD.metric(Rf, D, 0.3)
+    print(f"front F1@0.3 {mf3['f1']:.1f}")
+    json.dump(dict(lines=LINES, round=ROUND, UK=list(UK), ZK=list(ZK), F=F.tolist(), g=g, d34=d34, front=mf, front03=mf3, v34=m3,
+                   field_stats=dict(min=float(F.min()), max=float(F.max()))), open(os.path.join(HERE, f'icp_field{TAG}.json'), 'w'), indent=1)
+    img = cv2.cvtColor(V['img'], cv2.COLOR_GRAY2BGR); img[Rf['lines_img']] = (0, 0, 230)
+    cv2.imwrite(os.path.join(HERE, f'icp_field{TAG}_front.png'), img)
+    print(f"done in {time.time() - t0:.0f} s")

@@ -42,7 +42,7 @@ def profile(prof):
     return t, h, cr
 
 
-def surface(shape, st, prof, Z, phase=0.0):
+def surface(shape, st, prof, Z, phase=0.0, teeth=None):
     """(nz, R, nt, 3) world points of the whole surface (R = 4N ribs), plus the profile."""
     def shifted(ph):
         if not callable(ph) and not ph:
@@ -50,12 +50,15 @@ def surface(shape, st, prof, Z, phase=0.0):
         f = shape.rib_phase; sh = copy.copy(shape)
         sh.rib_phase = (lambda z, f=f: f(z) + ph(z)) if callable(ph) else (lambda z, f=f: f(z) + ph)
         return sh
-    phs = list(phase) if isinstance(phase, (list, tuple)) else [phase] * 4          # one phase per quarter allowed
-    cache = {}
-    for q in range(4):
-        key = id(phs[q]) if callable(phs[q]) else phs[q]
-        if key not in cache: cache[key] = G.points(shifted(phs[q]), Z, st, built=True)
-    A = np.concatenate([cache[id(phs[q]) if callable(phs[q]) else phs[q]] @ G.QROT[q].T for q in range(4)], axis=1)   # (nz, R, 7, 2)
+    if teeth is not None:
+        A = teeth                                                                  # (nz, R, 7, 2) given layout
+    else:
+        phs = list(phase) if isinstance(phase, (list, tuple)) else [phase] * 4      # one phase per quarter allowed
+        cache = {}
+        for q in range(4):
+            key = id(phs[q]) if callable(phs[q]) else phs[q]
+            if key not in cache: cache[key] = G.points(shifted(phs[q]), Z, st, built=True)
+        A = np.concatenate([cache[id(phs[q]) if callable(phs[q]) else phs[q]] @ G.QROT[q].T for q in range(4)], axis=1)
     p1, p2, ap = A[:, :, 0], A[:, :, 5], A[:, :, 6]
     t, h, cr = profile(prof)
     nrm = (ap - 0.5 * (p1 + p2)) * prof.get('Hrel', 1.0)
@@ -64,11 +67,25 @@ def surface(shape, st, prof, Z, phase=0.0):
     return P, t, cr, A.shape[1]
 
 
-def render(shape, st, view, cam, prof, V=None, phase=0.0):
+def facing(P, V, view, cam):
+    """(nz, R) how much the rib's base surface faces the camera (1 = head on, 0 = grazing), from chord x height tangent."""
+    p1, p2 = P[:, :, 0], P[:, :, -1]; mid = 0.5 * (p1 + p2)
+    T1 = p2 - p1; T2 = np.gradient(mid, axis=0)
+    n = np.cross(T1, T2); rad = np.concatenate([mid[..., :2], np.zeros(mid.shape[:-1] + (1,))], -1)
+    n *= np.sign(np.sum(n * rad, -1, keepdims=True)); n /= np.linalg.norm(n, axis=-1, keepdims=True)
+    if view == 'front':
+        vdir = np.array([0.0, 1.0, 0.0])
+    else:
+        az, el = np.radians(cam[0]), np.radians(cam[1])
+        vdir = np.array([np.sin(az) * np.cos(el), np.cos(az) * np.cos(el), -np.sin(el)])
+    return -(n @ vdir)
+
+
+def render(shape, st, view, cam, prof, V=None, phase=0.0, teeth=None):
     V = V or L.view_setup(view, cam)
     H, W = V['img'].shape; HK, WK = H * K, W * K
     Z = np.arange(0.0, 190.0 + 1e-9, L.DZ)
-    P, t, cr, R = surface(shape, st, prof, Z, phase)
+    P, t, cr, R = surface(shape, st, prof, Z, phase, teeth)
     nz, _, nt, _ = P.shape
     # quads between consecutive heights and consecutive profile samples
     q = np.stack([P[:-1, :, :-1], P[:-1, :, 1:], P[1:, :, 1:], P[1:, :, :-1]], 3).reshape(-1, 4, 3)
@@ -106,6 +123,7 @@ def render(shape, st, view, cam, prof, V=None, phase=0.0):
             uvl = V['proj'](pts3) * K                                            # (nz, R, 2)
             c = np.clip(np.round(uvl).astype(int), 0, [WK - 1, HK - 1])
             target = np.arange(R)[None, :] + t[j]
+            ftau = prof.get('facing_max', {}).get(round(float(t[j]), 4))      # draw this line only where facing < tau
             vis = np.zeros(c.shape[:2], bool)
             for ox in (-2, 0, 2):
                 for oy in (-2, 0, 2):
@@ -113,6 +131,8 @@ def render(shape, st, view, cam, prof, V=None, phase=0.0):
                     s = sbuf[cc[..., 1], cc[..., 0]]
                     dd = np.abs(s - target); dd = np.minimum(dd, R - dd)
                     vis |= np.isfinite(s) & (dd < 0.12)
+            if ftau is not None:
+                vis &= facing(P, V, view, cam) < ftau
             for r in range(R):
                 v = vis[:, r]; u = uvl[:, r]
                 for i in np.nonzero(v[:-1] & v[1:])[0]:
