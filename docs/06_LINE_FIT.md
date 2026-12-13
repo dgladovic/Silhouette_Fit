@@ -213,3 +213,13 @@ edges), local bulges, twist not smooth. → M15b:
   bottom S01–S03 (36–37 % of drawn lines unexplained, 560–660 extra groove lines). The waist S09–S15 is fine (4–12 % missed).
   The line count alone can pass with lines in the wrong place → the first check should be **count AND correspondence**
   (inventory: % of drawn lines with a model line within 0.7 mm along the row, per segment).
+- **Bottom / top, where do the drawn lines sit** (`rib_position.py`): waist S09–S15 = two sharp peaks at t ≈ ±0.23 (the pair);
+  S01–S07 and S16–S19 = smeared over the whole rib, crest included → the drawn lines do not keep step with the model ribs there.
+- **Drawn line spacing on screen** (`line_spacing.py`): near-even along a row and smooth with height: 2.8 mm (S01) → 4.0 (S07–S09)
+  → 3.5 (S13) → 2.5 (S17) → 1.75 mm (S19).
+- **Correction:** the "1.4 lines per rib at bottom / top" from `lines_per_rib.py` was inflated: its ribs-crossed count picks up
+  jumps near the lobes. Locally (`row_pitch.py`, drawn spacing vs model rib pitch in 8 bins along rows at z 15/45/85/115/165/185)
+  the drawing shows ~2 lines per rib at the bottom and top too. What differs: the model's rib pitch on screen varies ~35 % along
+  a row (z 165: 4.8–6.6 mm; z 15: 5.0–6.1 mm), the drawn spacing much less → the model's rib distribution over the lobes does
+  not match the drawing at the bottom / top. The tooth-width limit 0.75–1.25 (smoothness) also stops the layout correcting it.
+  The pen-merge rule rested on the inflated number; keep it only if it still helps once the layout is right.
