@@ -294,3 +294,9 @@ edges), local bulges, twist not smooth. → M15b:
   same side as the photo and also loses → the photo (2.webp) and the two drawings disagree about the rib layout on the same
   surface (by up to ~1 rib over the height). Possible causes: the photographed lamp is another size variant / production
   version, or the illustrations were drawn from a different model. Which reference is the truth is a user decision.
+- **Decision (user, 2026-12-13): the DRAWINGS are the reference**; the photos are a visual check only.
+- **Candidate M16** (`models/M16_smooth_groove`, `work/candidates/20261213-2037_M16_smooth_groove`): M14 + C2 layout and
+  groove-width fields (fit icp_field_rules) + smooth tooth; Fusion = one closed spline per section, one loft (no tooth seams,
+  no corner edges). As built vs M14: count 42 → 73 %, match 63.7 → 83.1 %, front F1 63.4 → 82.8, 3/4 59.4 → 74.8, outline
+  0.085 / 0.353 mm, rib bend max 0.020 (≈ M14). Regressions: count S18, match S19, 3/4 S14 / S18 / S19. Awaiting Fusion build.
+- **F6-1 (M16 build) + triangle question** (2026-12-13): see models/M16_smooth_groove/PROGRESS.md. Stand = symmetric triangles; shade waist lines consistent with symmetric triangles, bottom/top with groove pairs or asymmetric triangles; triangle profiles on the M16 layout score below M16 without a refit.

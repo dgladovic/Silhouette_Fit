@@ -212,3 +212,11 @@ Rib-line check made two-sided (recall + precision → F1); M14 F1 50.8 % at 0.3 
 
 - 2026-12-13 (4): front bar reached (85.1 % F1@0.5, hold-out 79–80 %). Candidate **M15** (models/M15_groove_field, Fusion
   script exported, all 4 quarters). Waiting for the user's Fusion build. M14 still active.
+
+## 2026-12-13 (late) — candidate M16 (smooth groove ribs)
+- After the F5-1 build of M15 (extra valley lines, bulges, rough twist): smooth tooth + C2 layout fields with a smoothness
+  regulariser; new first check = front line count + line match (`work/probes/lines/line_count.py`); line rules (pen merge,
+  top ramp, contour facing); rib placement rule = equal arc length (Grasshopper Divide Curve); photo check: photo conflicts with
+  the drawings → drawings stay the reference (user).
+- Candidate `work/candidates/20261213-2037_M16_smooth_groove` (models/M16_smooth_groove): count 73 %, match 83.1 %, front F1 82.8,
+  3/4 74.8; smooth like M14. Regressions S14/S18/S19 (3/4, count, match). Needs: user Fusion build fusion/M16 + DumpCanvas, fit-verifier.

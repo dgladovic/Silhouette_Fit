@@ -26,6 +26,10 @@ SHARP = dict(g=0.0, hs=0.0, p=1.0, Hrel=1.0, creases=('bottom', 'ridge'), contou
 
 def profile(prof):
     """t samples (0..1) and normalised heights h(t); crease t values by kind."""
+    if prof.get('asym'):                                      # asymmetric TRIANGLE: valley t = 0, apex at t = a0 (= g)
+        a0 = float(prof['g']); t = np.unique(np.r_[np.linspace(0, a0, 5), np.linspace(a0, 1, 9)])
+        h = np.where(t <= a0, t / a0, (1 - t) / (1 - a0))
+        return t, h, dict(bottom=[0.0], apex=[a0], ridge=[a0])
     g, hs, p, M = prof['g'], prof['hs'], prof['p'], int(prof.get('M', 6))
     w = g / 2
     sig = float(prof.get('sigma', 0.0))                      # >0: smooth tooth (corners of the piecewise profile rounded)
@@ -92,7 +96,10 @@ def surface(shape, st, prof, Z, phase=0.0, teeth=None):
     if prof.get('gmap') is not None:                         # local groove width per (z, rib): remap t, keep h per sample
         w0 = prof['g'] / 2; w = (np.asarray(prof['gmap']) / 2)[..., None]
         tt = np.minimum(t, 1 - t)[None, None, :]
-        if prof.get('sigma'):
+        if prof.get('asym'):                                  # move the apex a0 -> local a (piecewise linear)
+            a0 = prof['g']; a = np.asarray(prof['gmap'])[..., None]; tt3 = t[None, None, :]
+            T = np.where(tt3 <= a0, tt3 * a / a0, a + (tt3 - a0) * (1 - a) / (1 - a0))
+        elif prof.get('sigma'):
             T = remap_power(t[None, None, :], w0, w)
         else:
             loc = np.where(tt <= w0, tt * w / w0, w + (tt - w0) * (0.5 - w) / (0.5 - w0))

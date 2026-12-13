@@ -81,3 +81,4 @@ New empty design. The script is 166 kB (the tooth table); first build of the emb
 | Run | Date | Notes |
 |---|---|---|
 | F5-1 | 2026-12-13 | `models/M15_groove_field/fusion/M15`, 92/92 bodies. Outline = model (max radius diff ≤ 0.06 mm). User: profile promising, too many valley lines, local bulges, twist not smooth → smoothness rework (see models/M15_groove_field/PROGRESS.md). |
+| F6-1 | 2026-12-13 | `models/M16_smooth_groove/fusion/M16` tooth mode: 90/92 bodies, outline = model (mean 0.007 mm). Ring mode (one 1472-point spline per section) took 20+ min and was abandoned. User: looks good; ribs may be triangles. |
