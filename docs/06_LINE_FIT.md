@@ -133,3 +133,34 @@ points to the nearest groove line, cell medians, Gaussian smoothing), FRONT driv
   still needs the user's decision (camera fixed rule).
 - **Decision (user, 2026-12-13): the 3/4-only offset d34 is ALLOWED** (one orientation number for the 3/4 view; the 3/4
   camera itself stays fixed). Turn the field into a candidate (M15) only after a noticeable further improvement.
+
+## 2026-12-13 (3) — z 100–140 and the groove width; HOLD-OUT test (what generalises)
+- z 100–140 (S11–S14): the drawing shows EVENLY spaced lines there (~0.5 rib apart), not close pairs -> the groove width
+  varies. `icp_field.py` now also fits a groove-width field GW(u, z) (ICP_GFIELD=1; `rounded.py` takes a per-tooth
+  groove width 'gmap').
+- Fine fields (1 rib x 5 mm) reach front F1@0.5 **86.0 %** (@0.3 78.5 %), but the **hold-out test** (fit on a checkerboard
+  of 4 ribs x 20 mm blocks, score recall on the unseen blocks; ICP_HOLD=1) shows this is mostly overfitting:
+  | fields | front recall held-out: start -> end | fitted blocks end |
+  |---|---|---|
+  | layout 1 x 5 | 62.7 -> 66.3 | 79.9 |
+  | layout 1 x 5 + groove 1 x 5 | -> 66.9 | 81.5 |
+  | layout 2 x 10 | 63.1 -> 68.2 | 73.3 |
+  | layout 4 x 20 | 65.0 -> 68.5 | 70.0 |
+  | layout 8 x 30 | 63.4 -> 67.8 | 67.7 |
+  | layout 4 x 20 + groove 4 x 20 | 68.5 -> **75.1** | 75.3 |
+  | layout 2 x 10 + groove 2 x 10 | 68.2 -> **77.9** | 85.8 |
+  -> real, predictable structure: a smooth layout field (~+4–5) and a smooth groove-width field (~+7–10).
+- **Honest full fits** (all data): 2 x 10 both fields (`icp_field_c210_gw.json`): front F1@0.5 **79.1 %** (@0.3 65.9 %),
+  3/4 75.0 %; segments 72 69 69 68 70 73 87 92 94 93 87 85 83 80 81 79 78 68 80. 4 x 20 both (`icp_field_c420_gw.json`):
+  front 77.3 %, 3/4 **78.9 %**, bottom S01–S05 64–70 % (too stiff there).
+- Groove width (2 x 10 fit): fraction of the rib pitch median 0.32 (10–90 %: 0.26–0.44), wider at z 85–145 (0.35–0.38).
+  Weak link to surface facing (front +0.24, 3/4 -0.24) -> mostly not a view effect. NOT a constant width in mm
+  (corr with 1/pitch -0.02; mm spread 33 % > fraction spread 23 %).
+
+## 2026-12-13 (4) — 80 % reached; candidate M15
+- Bottom band: the layout was half a line spacing out (ICP cannot decide the direction) -> `flip_search.py`: per block
+  (4 ribs x 20 mm, > 35 % missed) try shifts -0.25 / +0.25 / +0.5 rib, keep if front F1 rises; then polish (ICP layout +
+  groove). Full data: front F1@0.5 **85.1 %**, @0.3 74.7 %, 3/4 73.7 %. Whole pipeline on the hold-out checkerboard:
+  unseen blocks recall **80.5 %**, F1 79.1 % -> the bar holds on data the fit never saw.
+- **Candidate M15** (`models/M15_groove_field`, `work/candidates/20261213-1534_M15_groove_field`): as built 85.0 / 74.6 / 73.7 %.
+  Front better in all 19 segments; 3/4 worse in S14 (84 -> 67) and S19 (86 -> 81).

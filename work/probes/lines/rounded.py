@@ -61,10 +61,16 @@ def surface(shape, st, prof, Z, phase=0.0, teeth=None):
         A = np.concatenate([cache[id(phs[q]) if callable(phs[q]) else phs[q]] @ G.QROT[q].T for q in range(4)], axis=1)
     p1, p2, ap = A[:, :, 0], A[:, :, 5], A[:, :, 6]
     t, h, cr = profile(prof)
+    T = np.broadcast_to(t[None, None, :], p1.shape[:2] + (len(t),))
+    if prof.get('gmap') is not None:                         # local groove width per (z, rib): remap t, keep h per sample
+        w0 = prof['g'] / 2; w = (np.asarray(prof['gmap']) / 2)[..., None]
+        tt = np.minimum(t, 1 - t)[None, None, :]
+        loc = np.where(tt <= w0, tt * w / w0, w + (tt - w0) * (0.5 - w) / (0.5 - w0))
+        T = np.where(t[None, None, :] <= 0.5, loc, 1 - loc)
     nrm = (ap - 0.5 * (p1 + p2)) * prof.get('Hrel', 1.0)
-    xy = p1[:, :, None] + t[None, None, :, None] * (p2 - p1)[:, :, None] + h[None, None, :, None] * nrm[:, :, None]
+    xy = p1[:, :, None] + T[..., None] * (p2 - p1)[:, :, None] + h[None, None, :, None] * nrm[:, :, None]
     P = np.concatenate([xy, np.broadcast_to(Z[:, None, None, None], xy.shape[:-1] + (1,))], -1)
-    return P, t, cr, A.shape[1]
+    return P, (t, T), cr, A.shape[1]
 
 
 def facing(P, V, view, cam):
@@ -85,12 +91,12 @@ def render(shape, st, view, cam, prof, V=None, phase=0.0, teeth=None):
     V = V or L.view_setup(view, cam)
     H, W = V['img'].shape; HK, WK = H * K, W * K
     Z = np.arange(0.0, 190.0 + 1e-9, L.DZ)
-    P, t, cr, R = surface(shape, st, prof, Z, phase, teeth)
+    P, (t, T), cr, R = surface(shape, st, prof, Z, phase, teeth)
     nz, _, nt, _ = P.shape
     # quads between consecutive heights and consecutive profile samples
     q = np.stack([P[:-1, :, :-1], P[:-1, :, 1:], P[1:, :, 1:], P[1:, :, :-1]], 3).reshape(-1, 4, 3)
     ri = np.broadcast_to(np.arange(R)[None, :, None], (nz - 1, R, nt - 1)).reshape(-1)
-    tm = np.broadcast_to(((t[:-1] + t[1:]) / 2)[None, None, :], (nz - 1, R, nt - 1)).reshape(-1)
+    tm = ((T[:-1, :, :-1] + T[:-1, :, 1:]) / 2).reshape(-1)
     zm = np.broadcast_to(((Z[:-1] + Z[1:]) / 2)[:, None, None], (nz - 1, R, nt - 1)).reshape(-1)
     uv = V['proj'](q) * K; d = V['depth'](q).mean(1)
     pts = np.round(uv * 4).astype(np.int32)
@@ -122,7 +128,7 @@ def render(shape, st, view, cam, prof, V=None, phase=0.0, teeth=None):
             pts3 = P[:, :, j]                                                    # (nz, R, 3)
             uvl = V['proj'](pts3) * K                                            # (nz, R, 2)
             c = np.clip(np.round(uvl).astype(int), 0, [WK - 1, HK - 1])
-            target = np.arange(R)[None, :] + t[j]
+            target = np.arange(R)[None, :] + T[:, :, j]
             ftau = prof.get('facing_max', {}).get(round(float(t[j]), 4))      # draw this line only where facing < tau
             vis = np.zeros(c.shape[:2], bool)
             for ox in (-2, 0, 2):

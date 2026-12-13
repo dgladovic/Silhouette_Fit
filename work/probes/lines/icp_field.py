@@ -55,30 +55,58 @@ def tl(g):
 ROUND = os.environ.get('ICP_ROUND')                                         # 'hs,p' -> real rounded-groove geometry
 
 
-def prof(g, M=12):
+GFIELD = os.environ.get('ICP_GFIELD') == '1'
+HOLD = os.environ.get('ICP_HOLD') == '1'
+
+
+def held(s, z):
+    return ((np.floor(np.asarray(s) / 4.0) + np.floor(np.asarray(z) / 20.0)) % 2) == 1
+
+
+def holdout_recall(view, Rr, th):
+    """recall on held-out vs fitted blocks (block from the drawn point's surface coordinate)."""
+    V, D, _ = views()[view]; K = RD.K; dp = D['points']
+    r = np.clip((dp[:, 1] * K).astype(int), 0, Rr['sbuf'].shape[0] - 1); c = np.clip((dp[:, 0] * K).astype(int), 0, Rr['sbuf'].shape[1] - 1)
+    s = Rr['sbuf'][r, c].astype(float)
+    z = V['z_of_row'](dp[:, 1].astype(int)) if V['z_of_row'] is not None else Rr['zbuf'][r, c].astype(float)
+    ok = np.isfinite(s) & np.isfinite(z)
+    dt = cv2.distanceTransform(1 - Rr['lines_img'].astype(np.uint8), cv2.DIST_L2, 3) * V['mm_per_px']
+    hit = dt[dp[:, 1].astype(int), dp[:, 0].astype(int)] <= th
+    h = held(np.nan_to_num(s), np.nan_to_num(z))
+    return float(hit[ok & h].mean() * 100), float(hit[ok & ~h].mean() * 100)
+
+
+def gmap(GW):
+    return None if GW is None else np.clip(field_at(GW, np.arange(R)[None, :] + 0.5, Z[:, None]), 0.08, 0.7)
+
+
+def prof(g, M=12, GW=None):
     if ROUND:
         hs, p = map(float, ROUND.split(','))
-        return dict(g=g, hs=hs, p=p, creases=('shoulder',), contours=True, M=8)
+        return dict(g=g, hs=hs, p=p, creases=('shoulder',), contours=True, M=8, gmap=gmap(GW))
     return dict(RD.SHARP, M=M, creases=('tlines',), tlines=tl(g))
 
 
-def run_view(view, F, g, d34):
+def run_view(view, F, g, d34, GW=None):
     V, D, th = views()[view]
-    Rr = RD.render(SH, ST, view, cam, prof(g), V=V, teeth=teeth(F, d34 if view == 'v34' else 0.0))
+    Rr = RD.render(SH, ST, view, cam, prof(g, GW=GW), V=V, teeth=teeth(F, d34 if view == 'v34' else 0.0))
     return Rr, RD.metric(Rr, D, th)
 
 
-def residuals(view, Rr, g):
+def residuals(view, Rr, g, GW=None):
     V, D, th = views()[view]; K = RD.K; dp = D['points']
     r = np.clip((dp[:, 1] * K).astype(int), 0, Rr['sbuf'].shape[0] - 1); c = np.clip((dp[:, 0] * K).astype(int), 0, Rr['sbuf'].shape[1] - 1)
     s = Rr['sbuf'][r, c].astype(float)
     z = V['z_of_row'](dp[:, 1].astype(int)) if V['z_of_row'] is not None else Rr['zbuf'][r, c].astype(float)
     ok = np.isfinite(s) & np.isfinite(z); s, z = s[ok], z[ok]
     t = s % 1.0
-    rr = np.stack([((t - x + 0.5) % 1.0) - 0.5 for x in tl(g)], 1)          # residual to each line (wrapped)
+    gl = g if GW is None else np.clip(field_at(GW, s, z), 0.08, 0.7)
+    rr = np.stack([((t + gl / 2 + 0.5) % 1.0) - 0.5, ((t - gl / 2 + 0.5) % 1.0) - 0.5] + ([((t - 0.5 + 0.5) % 1.0) - 0.5] if LINES == 'three' else []), 1)          # residual to each line (wrapped)
     k = np.argmin(np.abs(rr), 1); res = rr[np.arange(len(t)), k]
     use_p = k == 1                                                           # +g/2 line (k 0 = -g/2, k 2 = crest)
-    inl = (np.abs(res) < 0.12) & (k < 2 if LINES == 'pair' else True)
+    inl = (np.abs(res) < 0.15) & (k < 2 if LINES == 'pair' else True)
+    if HOLD:                                                 # hold-out: fit only on 'even' blocks of 4 ribs x 20 mm
+        inl &= ~held(s, z)
     return s[inl], z[inl], res[inl], use_p[inl]
 
 
@@ -116,35 +144,57 @@ if __name__ == '__main__':
             fz = min(z / DZe, len(ZKe) - 1 - 1e-9); j0 = int(np.floor(fz)); b_ = fz - j0
             return Fe[i0, j0] * (1 - a_) * (1 - b_) + Fe[i1, j0] * a_ * (1 - b_) + Fe[i0, j0 + 1] * (1 - a_) * b_ + Fe[i1, j0 + 1] * a_ * b_
         F = np.array([[fe(u, z) for z in ZK] for u in UK]); g, d34 = e['g'], e['d34']
-    Rf, mf = run_view('front', F, g, d34); R3, m3 = run_view('v34', F, g, d34)
-    print(f"start (pair_fit): front F1 {mf['f1']:.1f}  3/4 F1 {m3['f1']:.1f}", flush=True)
-    best = (score(mf, m3), F.copy(), g, d34, mf, m3, Rf)
+    GW = np.full((len(UK), len(ZK)), g) if GFIELD else None
+    if GFIELD and os.environ.get('ICP_START') and 'GW' in e and e['GW'] is not None and np.array(e['GW']).shape == (len(UK), len(ZK)):
+        GW = np.array(e['GW'])
+    Rf, mf = run_view('front', F, g, d34, GW); R3, m3 = run_view('v34', F, g, d34, GW)
+    print(f"start: front F1 {mf['f1']:.1f}  3/4 F1 {m3['f1']:.1f}", flush=True)
+    if HOLD:
+        h0f = holdout_recall('front', Rf, 0.5); h03 = holdout_recall('v34', R3, 0.6)
+        print(f"  start recall held-out / fitted blocks: front {h0f[0]:.1f} / {h0f[1]:.1f}   3/4 {h03[0]:.1f} / {h03[1]:.1f}", flush=True)
+    best = (score(mf, m3), F.copy(), g, d34, mf, m3, Rf, None if GW is None else GW.copy())
     lam = 0.8
     for it in range(int(os.environ.get('ICP_IT', 14))):
-        sf, zf, rf, pf_ = residuals('front', Rf, g); s3, z3, r3, _ = residuals('v34', R3, g)
+        sf, zf, rf, pf_ = residuals('front', Rf, g, GW); s3, z3, r3, p3_ = residuals('v34', R3, g, GW)
         Mf, Wf = cells(sf, zf, rf); M3, W3 = cells(s3, z3, r3)
         Sf, Wfs = smooth(Mf, Wf); S3, W3s = smooth(M3, W3)
         upd = (W_FRONT * Wfs * Sf + W3s * S3) / np.maximum(W_FRONT * Wfs + W3s, 1e-9)
         both = (Wfs > 50) & (W3s > 50)
         dd = float(np.average(S3[both] - Sf[both], weights=np.minimum(Wfs, W3s)[both])) if both.any() else 0.0
-        kp = pf_; km = ~pf_ & (np.abs(((sf % 1) - (1 - g / 2) + 0.5) % 1 - 0.5) < 0.12)
-        dg = float(np.mean(rf[kp]) - np.mean(rf[km])) if kp.any() and km.any() else 0.0
-        Fn, gn, dn = F + lam * upd, float(np.clip(g + lam * dg, 0.05, 0.45)), d34 + lam * dd
-        Rfn, mfn = run_view('front', Fn, gn, dn); R3n, m3n = run_view('v34', Fn, gn, dn)
+        if GFIELD:
+            # groove width: (+line residual) - (-line residual) per cell, front-weighted
+            def gcells(s_, z_, r_, p_):
+                Mp, Wp = cells(s_[p_], z_[p_], r_[p_]); Mm, Wm = cells(s_[~p_], z_[~p_], r_[~p_])
+                Wb = np.minimum(Wp, Wm); return smooth(np.where(Wb > 0, Mp - Mm, 0.0), Wb)
+            Gf, Gwf = gcells(sf, zf, rf, pf_); G3, Gw3 = gcells(s3, z3, r3, p3_)
+            gupd = (W_FRONT * Gwf * Gf + Gw3 * G3) / np.maximum(W_FRONT * Gwf + Gw3, 1e-9)
+            GWn = np.clip(GW + lam * gupd, 0.08, 0.7); gn = g
+        else:
+            kp = pf_; km = ~pf_
+            dg = float(np.mean(rf[kp]) - np.mean(rf[km])) if kp.any() and km.any() else 0.0
+            GWn = None; gn = float(np.clip(g + lam * dg, 0.05, 0.45))
+        Fn, dn = F + lam * upd, d34 + lam * dd
+        Rfn, mfn = run_view('front', Fn, gn, dn, GWn); R3n, m3n = run_view('v34', Fn, gn, dn, GWn)
         ok = score(mfn, m3n) > best[0]
+        gtxt = f"GW {GWn.min():.2f}..{GWn.max():.2f}" if GFIELD else f"g {gn:.3f}"
         print(f" it {it:2d} lam {lam:.2f}: front F1 {mfn['f1']:.1f} (rec {mfn['recall']:.1f} prec {mfn['precision']:.1f})  3/4 F1 {m3n['f1']:.1f}  "
-              f"g {gn:.3f} d34 {dn:+.3f}  |upd| {np.abs(upd).mean():.3f}  {'kept' if ok else 'rejected'}", flush=True)
+              f"{gtxt} d34 {dn:+.3f}  |upd| {np.abs(upd).mean():.3f}  {'kept' if ok else 'rejected'}", flush=True)
         if ok:
-            F, g, d34, Rf, R3, mf, m3 = Fn, gn, dn, Rfn, R3n, mfn, m3n; best = (score(mf, m3), F.copy(), g, d34, mf, m3, Rf)
+            F, g, d34, Rf, R3, mf, m3, GW = Fn, gn, dn, Rfn, R3n, mfn, m3n, GWn
+            best = (score(mf, m3), F.copy(), g, d34, mf, m3, Rf, None if GW is None else GW.copy())
         else:
             lam *= 0.5
             if lam < 0.1: break
-    _, F, g, d34, mf, m3, Rf = best
+    _, F, g, d34, mf, m3, Rf, GW = best
     print(f"\nresult: front F1@0.5 {mf['f1']:.1f} (recall {mf['recall']:.1f}, precision {mf['precision']:.1f});  3/4 F1@0.6 {m3['f1']:.1f}")
     print("front recall per segment S01..S19:", ' '.join('--' if v is None else f"{v:.0f}" for v in mf['seg']))
+    if HOLD:
+        R3b = run_view('v34', F, g, d34, GW)[0]
+        h1f = holdout_recall('front', Rf, 0.5); h13 = holdout_recall('v34', R3b, 0.6)
+        print(f"END   recall held-out / fitted blocks: front {h1f[0]:.1f} / {h1f[1]:.1f}   3/4 {h13[0]:.1f} / {h13[1]:.1f}")
     V, D, _ = views()['front']; mf3 = RD.metric(Rf, D, 0.3)
     print(f"front F1@0.3 {mf3['f1']:.1f}")
-    json.dump(dict(lines=LINES, round=ROUND, UK=list(UK), ZK=list(ZK), F=F.tolist(), g=g, d34=d34, front=mf, front03=mf3, v34=m3,
+    json.dump(dict(GW=None if GW is None else GW.tolist(), lines=LINES, round=ROUND, UK=list(UK), ZK=list(ZK), F=F.tolist(), g=g, d34=d34, front=mf, front03=mf3, v34=m3,
                    field_stats=dict(min=float(F.min()), max=float(F.max()))), open(os.path.join(HERE, f'icp_field{TAG}.json'), 'w'), indent=1)
     img = cv2.cvtColor(V['img'], cv2.COLOR_GRAY2BGR); img[Rf['lines_img']] = (0, 0, 230)
     cv2.imwrite(os.path.join(HERE, f'icp_field{TAG}_front.png'), img)

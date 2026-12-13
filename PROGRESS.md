@@ -206,3 +206,9 @@ Rib-line check made two-sided (recall + precision → F1); M14 F1 50.8 % at 0.3 
 
 - 2026-12-13 (2): front-first rib layout field (icp_field.py) + real rounded-groove ribs: front F1@0.5 63.4 -> 77.1 %, @0.3 ~51 -> 69.3 %,
   3/4 59.4 -> 76 %. Not yet 80 %; weakest S11–S14. Probe only, active model unchanged (M14). Details docs/06.
+
+- 2026-12-13 (3): groove-width field + hold-out validation. Fine fields 86 % front were mostly overfit; validated
+  (2 ribs x 10 mm layout + groove width) front F1@0.5 79.1 %, held-out recall 68 -> 78 %. Probe only; M14 active. Details docs/06.
+
+- 2026-12-13 (4): front bar reached (85.1 % F1@0.5, hold-out 79–80 %). Candidate **M15** (models/M15_groove_field, Fusion
+  script exported, all 4 quarters). Waiting for the user's Fusion build. M14 still active.
