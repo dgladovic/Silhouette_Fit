@@ -1,0 +1,11 @@
+start: COUNT ok 66 %  MATCH 78.6 %  front F1 81.5  3/4 75.0  bend max 0.022  width 0.81..1.30
+round 0: 115 candidate shifts
+   u 80-84 z  30- 50 shift -0.250: COUNT 70  MATCH 79.1  F1 81.7  3/4 75.0  (88 s)
+   u 56-60 z   0- 20 shift +0.250: COUNT 72  MATCH 79.5  F1 82.1  3/4 74.6  (96 s)
+   u 48-52 z 170-190 shift -0.125: COUNT 73  MATCH 80.0  F1 82.4  3/4 74.6  (104 s)
+   u 32-36 z 170-190 shift +0.250: COUNT 74  MATCH 80.0  F1 82.5  3/4 74.5  (111 s)
+round 1: 98 candidate shifts
+END: COUNT ok 74 %  MATCH 80.0 %  front F1 82.5  3/4 74.5  bend max 0.033  width 0.76..1.30
+count ok/seg: 51 82 93 100 88 94 75 57 57 99 100 100 68 49 4 62 85 71 64
+HELD-OUT blocks: MATCH 80.7 %  F1 81.3   (fitted: MATCH 80.0  F1 82.5)
+done in 159 s

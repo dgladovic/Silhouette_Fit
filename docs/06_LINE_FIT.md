@@ -244,3 +244,40 @@ edges), local bulges, twist not smooth. → M15b:
   full map: count 68 %, match 78.5 %, front F1 79.1, 3/4 76.7 (from 66 / 79.8 / 81.8 / 75.0) — better S05–S07, S17–S18 and 3/4,
   worse at the waist; only cells with R ≥ 0.45: count 67 %, match 79.0, F1 79.8, 3/4 76.6. **Not a net front gain**: the cell
   corrections are too coarse; drift alone does not explain the bottom / top. Remaining open.
+- **Block search, M15b version** (`block_search.py`: per 4-rib x 20 mm block with > 30 % missed drawn points, shifts
+  {drift-map suggestion, ±0.25, +0.5}, tapered; kept only if line count and line match do not drop and 2·match + count + F1 +
+  0.3·3/4 improves; smoothness limits bend ≤ 0.035, width 0.7–1.32). **Hold-out** (fit on half the blocks): 4 shifts kept,
+  fitted blocks match 78.6 → 80.0, F1 81.5 → 82.5, count rows ok 66 → 74 % (all rows); **held-out blocks match 81.0 → 80.7,
+  F1 81.9 → 81.3** → the shifts do not generalise: the remaining bottom / top errors are local, without a pattern.
+- **Reference crops** (`ref_drawing_bands.png`, `ref_photo4_bands.png`): the photo shows identical ribs at all heights
+  (rounded crest + narrow groove, even spacing). The drawing is clean at the waist but irregular at the bottom / top
+  (uneven spacing, thick-thin pairs next to single lines, grey lines, a shaded band in the top-left lobe valley) →
+  the illustrator stylised those zones; the last percent there is probably drawing style, not geometry.
+- Block search on all blocks (icp_field_bs.json): 5 shifts (z 0–50, 160–190); count rows ok 66 → 73 %, match 79.8 → 80.8,
+  front F1 81.8 → 82.1, 3/4 75.0 → 74.2; smoothness kept (bend max 0.033, width 0.79–1.30). Count per segment:
+  51 82 93 100 88 94 75 57 57 99 100 100 65 51 3 65 75 60 70. Small, and per the hold-out not transferable → stop chasing the
+  bottom / top in the drawing. Still failing the count: S15 (3 %), S14, S08–S09, S01 — S14/S15 are the contour lines
+  (facing rule, a line-drawing rule only, no geometry change), S08/S09 and S01 not yet looked at.
+
+### 2026-12-13 (late) — option 2 (all drawing segments equal) + option 3 (photo check, separate agent → work/probes/photos/)
+- Line rules now in `icp_field.run_view`: pen merge `ICP_PEN_MM`, top ramp `ICP_PEN_TOP=z0,pen_at_190`, contour facing rule
+  `ICP_FACING`. Best: pen 1.1 mm, ramp 175 → 2.2 mm at the rim, facing < 0.6.
+  (pen 1.46 alone: S01–S04 and S16–S18 lose lines; pen 1.1 alone: S19 +6 lines; facing rule fixes S14/S15 from 51/3 to 87/76 %.)
+- Groove width scan at the bottom / top (`gw_scale.py`): ×1.0 is best — the S01–S03 near-misses (extra model lines a median
+  0.85 mm from a drawn line) are not a groove-width error; with drift ≈ 0 and the hold-out result, they behave like irregular
+  line placement in the drawing.
+- Refit under these rules (icp_field_rules.json, start icp_field_bs, smooth): no step kept (converged).
+  **Gate: count rows within ±1 73 %, match 83.2 %**; front F1 82.8 (@0.3 68.4), 3/4 74.8.
+  Count per segment: 92 96 100 97 26 58 31 85 74 99 100 100 51 60 46 51 74 71 73 — still failing S05–S07 (+1.7..2.3 lines)
+  and S13–S16 (+1..1.5).
+- **Option 3, photo check** (`work/probes/photos/README.md`, agent run): `reference/2.webp` (product shot with alpha = exact
+  silhouette), camera fitted to the M14 silhouette with the 3/4 parametrisation: az 71.5°, el 9.9°, 4.32 px/mm, mirror +1,
+  silhouette mean 0.73 mm (worst right edge S13/S14 −2.6/−4.2 mm, lobe crossing). Main metric = dominant rib frequency and
+  phase of the photo brightness along rows in model rib coordinates (groove detection unreliable on the white lamp):
+  - spacing: 1.0 cycle / model rib at S01–S15 (92 ribs, even, as the model); S16–S18 0.90–0.92 → ~10 % wider along the row
+    at the top (same count → different slant / twist up there; small camera error not excluded).
+  - phase photo − model: **M14 bottom +0.02…+0.06 rib (matches the real lamp)**; M15b (drawing-fitted layout) S03–S06
+    **−0.30…−0.40 rib** → fitting the drawing's bottom moved the ribs AWAY from the real lamp (overlays confirm: M14 lines in
+    the photo grooves, M15b on crests in the right half). Top: M14 drifts +0.1 → +0.3 rib with height (S12–S18) = a real offset.
+  - Conclusion: the drawing's bottom irregularity is illustration style; the top mismatch is partly real geometry
+    (spacing / slant + drift). The photo shows the side at az 71.5°, which overlaps mostly the 3/4 view, not the front.

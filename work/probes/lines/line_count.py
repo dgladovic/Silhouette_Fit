@@ -49,11 +49,12 @@ def merge_rows(img, d):
     import cv2
     img = np.asarray(img, bool); out = np.zeros_like(img)
     for r in np.nonzero(img.any(1))[0]:
+        dr = d[r] if np.ndim(d) else d
         idx = np.nonzero(img[r])[0]; br = np.nonzero(np.diff(idx) > 1)[0]
         cen = 0.5 * (np.r_[idx[0], idx[br + 1]] + np.r_[idx[br], idx[-1]])
         groups = [[cen[0]]]
         for c in cen[1:]:
-            if c - groups[-1][-1] < d and len(groups[-1]) < 2: groups[-1].append(c)
+            if c - groups[-1][-1] < dr and len(groups[-1]) < 2: groups[-1].append(c)
             else: groups.append([c])
         for g in groups: out[r, int(round(np.mean(g)))] = True
     return out | (cv2.dilate(out.astype(np.uint8), np.ones((3, 1), np.uint8)).astype(bool) & img.any(1)[:, None])

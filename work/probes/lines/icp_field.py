@@ -105,6 +105,25 @@ def prof(g, M=12, GW=None):
     return dict(RD.SHARP, M=M, creases=('tlines',), tlines=tl(g))
 
 
+FACING = float(os.environ.get('ICP_FACING', 0))
+PEN_TOP = tuple(float(x) for x in os.environ['ICP_PEN_TOP'].split(',')) if os.environ.get('ICP_PEN_TOP') else None   # 'z0,pen_mm_at_190'                             # contour rule: draw only where facing < this
+
+
+def contour_facing(Rr, co, pr, T7, V, view):
+    """(H, W) facing of the nearest-to-camera rib at each contour pixel (max over the K x 3K buffer block), inf elsewhere."""
+    K = RD.K; P = RD.surface(SH, ST, pr, Z, 0.0, T7)[0]; fc = RD.facing(P, V, view, cam)
+    yy, xx = np.nonzero(co); out = np.full(co.shape, np.inf)
+    if not len(yy): return out
+    sb, zb = Rr['sbuf'], Rr['zbuf']; best = np.full(len(yy), -np.inf)
+    for dy in range(K):
+        for dx in range(-K, 2 * K):
+            r = np.clip(yy * K + dy, 0, sb.shape[0] - 1); c = np.clip(xx * K + dx, 0, sb.shape[1] - 1)
+            s_, z_ = sb[r, c].astype(float), zb[r, c].astype(float); ok = np.isfinite(s_) & np.isfinite(z_)
+            zi = np.clip(np.round(np.nan_to_num(z_) / (Z[1] - Z[0])).astype(int), 0, len(Z) - 1); ri = np.floor(np.nan_to_num(s_)).astype(int) % fc.shape[1]
+            best = np.where(ok, np.maximum(best, fc[zi, ri]), best)
+    out[yy, xx] = np.where(np.isfinite(best), best, 0.0); return out
+
+
 PEN_MM = float(os.environ.get('ICP_PEN_MM', 0))                             # pen rule: pair closer than this -> one line
 W_COUNT = float(os.environ.get('ICP_WCOUNT', 1.0))                          # weight of the front line-count gate in the score
 
@@ -113,12 +132,19 @@ def run_view(view, F, g, d34, GW=None):
     V, D, th = views()[view]
     pr = prof(g, GW=GW); T7 = teeth(F, d34 if view == 'v34' else 0.0)
     Rr = RD.render(SH, ST, view, cam, pr, V=V, teeth=T7)
-    if PEN_MM > 0:
+    if PEN_MM > 0 or FACING > 0:
         import line_count as LC
         Rc = RD.render(SH, ST, view, cam, dict(pr, contours=False), V=V, teeth=T7)
         cr = Rc['inner_img'].astype(bool); co = Rr['inner_img'].astype(bool) & ~cr
-        keep = LC.merge_rows(cr, PEN_MM / V['mm_per_px']) | co
+        if FACING > 0:                                   # contour drawn only where the occluding rib faces away (< FACING)
+            co = co & (contour_facing(Rr, co, pr, T7, V, view) < FACING)
+        dpx = PEN_MM / V['mm_per_px']
+        if PEN_TOP and V['z_of_row'] is not None:          # pen width growing over the top: (z0, pen_mm at 190)
+            zrow = V['z_of_row'](np.arange(cr.shape[0]))
+            dpx = np.where(zrow > PEN_TOP[0], PEN_MM + (PEN_TOP[1] - PEN_MM) * np.clip((zrow - PEN_TOP[0]) / (190 - PEN_TOP[0]), 0, 1), PEN_MM) / V['mm_per_px']
+        keep = (LC.merge_rows(cr, dpx) if PEN_MM > 0 else cr) | co
         Rr = dict(Rr); Rr['lines_img'] = keep | (Rr['lines_img'].astype(bool) & ~Rr['inner_img'].astype(bool)); Rr['inner_img'] = keep
+        Rr['cr_kept'] = keep & ~co; Rr['co_kept'] = co
     m = RD.metric(Rr, D, th)
     if view == 'front':
         import line_count as LC
@@ -167,7 +193,7 @@ def smooth(M, W, sig=1.0):
 
 
 def score(mf, m3):
-    return mf['f1'] + W34_SCORE * m3['f1'] + (W_COUNT * mf['count']['within1'] if PEN_MM > 0 else 0.0)
+    return mf['f1'] + W34_SCORE * m3['f1'] + (W_COUNT * mf['count']['within1'] if (PEN_MM > 0 or FACING > 0) else 0.0)
 
 
 if __name__ == '__main__':
