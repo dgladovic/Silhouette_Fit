@@ -21,12 +21,64 @@ def peak_lines(D):
     return (cv2.dilate(Lm, np.ones((1, 3), np.uint8)) > 0) & D['mask']
 
 
+def ridge_lines(V, D, k=None, prom=None, height=None):
+    """drawn lines from LINE STRENGTH = grey closing (k px disc) - image: thin dark lines (black or faint grey) stay, wide soft
+    shading bands (rendered groove-wall tone, 8+ px) drop out (2026-12-14, docs/06 'S13-S17'). Peaks per row on the strength."""
+    from scipy.signal import find_peaks
+    k = int(os.environ.get('ICP_RIDGE_K', 7)) if k is None else k
+    prom = float(os.environ.get('ICP_RIDGE_PROM', 40)) if prom is None else prom
+    height = float(os.environ.get('ICP_RIDGE_H', 40)) if height is None else height
+    img = np.asarray(V['img']).astype(np.uint8)
+    st = cv2.morphologyEx(img, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))).astype(float) - img
+    pts = []
+    for r in range(img.shape[0]):
+        cols = np.nonzero(D['mask'][r])[0]
+        if len(cols) < 3: continue
+        pk, _ = find_peaks(st[r, cols.min():cols.max() + 1], prominence=prom, height=height, distance=2)
+        pts += [(cols.min() + c, r) for c in pk]
+    pts = np.array(pts, float); Lm = np.zeros(img.shape, np.uint8); P = pts.astype(int); Lm[P[:, 1], P[:, 0]] = 1
+    return pts, (cv2.dilate(Lm, np.ones((1, 3), np.uint8)) > 0) & D['mask']
+
+
+def traced_lines(D, min_rows=None, max_jump=2.5):
+    """contrast-peak lines kept only where they belong to a long traced line (row tracker, >= min_rows rows): the faint lines
+    inside the blurred top band are long and stay, the short dashes the peaks find in soft shading bands drop out."""
+    min_rows = int(os.environ.get('ICP_TRACE_ROWS', 20)) if min_rows is None else min_rows
+    pk = peak_lines(D); H, W = pk.shape; TID = np.zeros((H, W), np.int32); tracks = {}; nxt = 1; active = []
+    for r in range(H):
+        idx = np.nonzero(pk[r])[0]
+        if len(idx):
+            br = np.nonzero(np.diff(idx) > 1)[0]; st_, en_ = np.r_[idx[0], idx[br + 1]], np.r_[idx[br], idx[-1]]
+        else:
+            st_, en_ = np.zeros(0, int), np.zeros(0, int)
+        cen = 0.5 * (st_ + en_); used = set(); taken = set(); new_active = []
+        pairs = sorted((abs(tracks[t]['x'] + tracks[t]['dx'] - c), t, j) for t in active for j, c in enumerate(cen) if abs(tracks[t]['x'] + tracks[t]['dx'] - c) <= max_jump)
+        for d, t, j in pairs:
+            if t in used or j in taken: continue
+            used.add(t); taken.add(j); tr = tracks[t]; tr['dx'] = 0.7 * tr['dx'] + 0.3 * (cen[j] - tr['x']); tr['x'] = cen[j]; tr['rows'] += 1
+            TID[r, st_[j]:en_[j] + 1] = t; new_active.append(t)
+        for j in range(len(cen)):
+            if j in taken: continue
+            tracks[nxt] = dict(x=cen[j], dx=0.0, rows=1); TID[r, st_[j]:en_[j] + 1] = nxt; new_active.append(nxt); nxt += 1
+        active = new_active
+    keep = np.array([0] + [tracks[t]['rows'] >= min_rows for t in range(1, nxt)], bool)
+    L = keep[TID] & (TID > 0); P = D['points'].astype(int)
+    return D['points'][L[P[:, 1], P[:, 0]]], L
+
+
 def views():
     """the drawn views; ICP_DRAWN=peaks (standard since 2026-12-14) swaps D['dark'] for peak_lines(D) (old mask kept as 'dark_thr')."""
     VW = _views0()
-    if os.environ.get('ICP_DRAWN', 'dark') == 'peaks' and not _DRAWN_DONE:
+    mode = os.environ.get('ICP_DRAWN', 'dark')
+    if mode in ('peaks', 'ridge', 'traced') and not _DRAWN_DONE:
         for k in ('front', 'v34'):
-            D = VW[k][1]; D['dark_thr'] = D['dark']; D['dark'] = peak_lines(D)
+            V, D = VW[k][0], VW[k][1]; D['dark_thr'] = D['dark']; D['points_contrast'] = D['points']
+            if mode == 'peaks':
+                D['dark'] = peak_lines(D)
+            elif mode == 'traced':
+                D['points'], D['dark'] = traced_lines(D)
+            else:                                                   # points AND line image from the line strength
+                D['points'], D['dark'] = ridge_lines(V, D)
         _DRAWN_DONE.append(1)
     return VW
 

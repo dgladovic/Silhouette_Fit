@@ -404,3 +404,20 @@ order: (1) line count, (2) **axis hit**, (3) line match, then F1 / outline.
   match 91.5 %, front F1 91.0, 3/4 F1 75.4, front axis 97.7 % (S02 96, S13 81, S14 91, S15 90, rest 98–100), 3/4 axis 62.2 %;
   bend max 0.040, tooth width 0.48–1.51. Count still failing: S07 59, S14 69, S16 44, S17 53, S18 63, S19 61.
   icp_field_axisD2.json.
+
+### 2026-12-14 — S13–S17 "thick strokes" check: it is shading, not thick strokes
+- Dark strokes holding 2+ line peaks are rare in S13–S17 (1–5 % of strokes, <= 2 per row; `thick_check.py`) — not the cause.
+- Gate counts for D2 (drawn / model / signed): S13–S15 model +0.3..+0.8 (slightly too many); S16–S18 model -0.9..-1.5 (too
+  few), local (one 0.2-hw bin each: S16–S17 at x/hw -0.5 and +0.4; S14 +0.8 AT the axis; S13/S15 +0.4..0.65 at -0.6).
+- The front drawing contains **soft grey shading strips** (rendered groove-wall tone, 8+ px wide) besides crisp lines
+  (`crop_S16_left.png`, `crop_S19_readings.png`). Readings of the drawing and where each fails:
+  - dark mask (< 128, until 2026-12-14): drops faint top lines; turns the dark band into blobs;
+  - contrast peaks (standard since 2026-12-14): finds spurious short dashes inside shading strips -> extra "drawn lines" in
+    S16–S17 and top-left S19;
+  - LINE STRENGTH / ridge (`ICP_DRAWN=ridge`, grey closing 7 px - image, peaks prom/height 40): crisp lines only, shading gone
+    (`crop_S16_ridge.png`). D2: count 82 % (S16 44->81, S17 53->94) but S06 90->67, S15 88->66, S19 61->8 (33 drawn vs 38
+    model per row: at the top-left the drawing has shading strips with few crisp lines where the model has rim edges).
+    k 5–7 / thresholds 15–40 do not change this much.
+  - continuity filter (`ICP_DRAWN=traced`, peaks on tracks >= 15–60 rows): rejected — the tracker breaks real lines at
+    crossings (count 28–49 %).
+  - Axis hit is unaffected (98 %+ with either reading).
