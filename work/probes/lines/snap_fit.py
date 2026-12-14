@@ -6,7 +6,7 @@ Steps are kept if the line match improves and the line count does not fall by mo
 usage: python snap_fit.py START.json OUT.json"""
 import os, sys, json, time, warnings, numpy as np, cv2
 warnings.filterwarnings('ignore')
-for k, v in dict(ICP_INTERP='cubic', ICP_SIGMA='0.06', ICP_ROUND='0.3,4.0', ICP_GFIELD='1', ICP_PEN_MM='1.1', ICP_PEN_TOP='', ICP_DRAWN='peaks',
+for k, v in dict(ICP_INTERP='cubic', ICP_SIGMA='0.06', ICP_ROUND='0.3,4.0', ICP_GFIELD='1', ICP_PEN_MM='1.1', ICP_PEN_TOP='', ICP_DRAWN='ridge',
                  ICP_FACING='0.6', ICP_DU='1', ICP_DZ='5', ICP_WMATCH='1').items(): os.environ.setdefault(k, v)
 import icp_field as IF, rounded as RD, line_count as LC
 V, D, TH = IF.views()['front']; K = RD.K; DP = D['points']; PR, PC = DP[:, 1].astype(int), DP[:, 0].astype(int)
@@ -86,8 +86,37 @@ def assign(Rr, GW):
     return R_(s), R_(ZP), R_(res), R_(sd), R_(wres)
 
 
+CLOSE = float(os.environ.get('SNAP_CLOSE', 0))        # weight of 'extra model line -> close its groove' (count fix)
+CS = float(os.environ.get('SNAP_CS', 0))              # score += CS * line count within1
+
+
+def close_extras(Rr, GW):
+    """model line pixels (central 70 %) with no drawn line within 0.6 mm: width residual that closes their groove below the
+    pen-merge width (the pair then draws as one line)."""
+    import cv2
+    M = np.asarray(Rr['inner_img'], np.uint8); H, W = M.shape; mpp = V['mm_per_px']
+    dtd = cv2.distanceTransform(1 - np.asarray(D['dark'], np.uint8), cv2.DIST_L2, 5) * mpp
+    rows, cols = np.nonzero(M & D['mask']); keep = np.zeros(len(rows), bool)
+    lo = np.full(H, 1e9); hi = np.full(H, -1e9)
+    for r in np.unique(rows):
+        c = np.nonzero(D['mask'][r])[0]; a, b = c.min() + LC.MARGIN, c.max() - LC.MARGIN; mid, hw = 0.5 * (a + b), 0.5 * (b - a)
+        lo[r], hi[r] = mid - LC.CENTRAL * hw, mid + LC.CENTRAL * hw
+    Md = cv2.dilate(M, np.ones((1, 3), np.uint8)) > 0; extra = np.zeros(H, bool)          # rows where the model has >= 2 lines too many
+    for r in np.unique(rows):
+        a_, b_ = int(lo[r]), int(hi[r]); extra[r] = LC.runs(Md[r, a_:b_ + 1]) - LC.runs(np.asarray(D['dark'])[r, a_:b_ + 1]) >= 2
+    keep = (cols >= lo[rows]) & (cols <= hi[rows]) & (dtd[rows, cols] > 0.6) & extra[rows]
+    r, c = rows[keep], cols[keep]; sb = Rr['sbuf']; rr, cc = np.clip(r * K, 0, sb.shape[0] - 1), np.clip(c * K, 0, sb.shape[1] - 1)
+    s_ = sb[rr, cc].astype(float); z_ = V['z_of_row'](r); ok = np.isfinite(s_) & np.isfinite(z_)
+    s_, z_, rr, cc = s_[ok], z_[ok], rr[ok], cc[ok]
+    gl = np.clip(IF.field_at(GW, s_, z_), *IF.GWLIM)
+    dsdx = np.abs(sb[rr, np.clip(cc + K, 0, sb.shape[1] - 1)] - sb[rr, np.clip(cc - K, 0, sb.shape[1] - 1)]) / 2.0
+    gl_t = np.clip(0.7 * IF.PEN_MM / V['mm_per_px'] * np.where(dsdx > 2, np.nan, dsdx), *IF.GWLIM)
+    w = np.minimum(np.nan_to_num(gl_t - gl, nan=0.0), 0.0); m = w < 0
+    return s_[m], z_[m], w[m]
+
+
 def updates(s, z, res, kind, wres):
-    Mc, Wc = IF.cells(s, z, res)                                               # centre: every assigned line moves the valley
+    f = np.isfinite(res); Mc, Wc = IF.cells(s[f], z[f], res[f])                # centre: every assigned line moves the valley
     pl, mi, me = kind > 0, kind < 0, kind == 0
     Mp, Wp = IF.cells(s[pl], z[pl], res[pl]); Mm, Wm = IF.cells(s[mi], z[mi], res[mi])
     Wb = np.minimum(Wp, Wm); Mg = np.where(Wb > 0, Mp - Mm, 0.0)
@@ -103,7 +132,7 @@ def axis_hit(Rr):
         seg=[float(np.mean(dm[(dm[:, 0] // 10) == k, 1] <= 0.5) * 100) if np.any((dm[:, 0] // 10) == k) else float('nan') for k in range(19)])
 
 
-score = lambda m: m['match']['total'] + AX_S * m['axis']['total']
+score = lambda m: m['match']['total'] + AX_S * m['axis']['total'] + CS * m['count']['within1']
 
 
 if __name__ == '__main__':
@@ -117,7 +146,12 @@ if __name__ == '__main__':
     print(f"start: MATCH {best[0]:.1f} %  COUNT ok {best[1]:.0f} %  AXIS {mf['axis']['total']:.1f} %  front F1 {mf['f1']:.1f}", flush=True)
     lam = 1.0
     for it in range(ITS):
-        s, z, res, kind, wres = assign(Rf, GW); Sc, Sg = updates(s, z, res, kind, wres)
+        s, z, res, kind, wres = assign(Rf, GW)
+        if CLOSE > 0:                                        # extra model lines: treat like merged valleys (width only)
+            sx, zx, wx = close_extras(Rf, GW); n = int(CLOSE)
+            s = np.r_[s, np.repeat(sx, n)]; z = np.r_[z, np.repeat(zx, n)]; res = np.r_[res, np.full(len(sx) * n, np.nan)]
+            kind = np.r_[kind, np.full(len(sx) * n, 0.0)]; wres = np.r_[wres, np.repeat(wx, n)]
+        Sc, Sg = updates(s, z, res, kind, wres)
         Fn = F + lam * Sc; GWn = np.clip(GW + lam * Sg, *IF.GWLIM)
         if SREG:                                             # smoothness: z-bend penalty + tooth-width limit (per rib), groove width smooth
             Wr, sm = None, SREG[2]

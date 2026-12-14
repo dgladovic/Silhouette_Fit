@@ -421,3 +421,26 @@ order: (1) line count, (2) **axis hit**, (3) line match, then F1 / outline.
   - continuity filter (`ICP_DRAWN=traced`, peaks on tracks >= 15–60 rows): rejected — the tracker breaks real lines at
     crossings (count 28–49 %).
   - Axis hit is unaffected (98 %+ with either reading).
+
+### 2026-12-14 — option 1 adopted (ridge reading = standard) + refit D2 -> no step accepted; which parameter should vary?
+- `ICP_DRAWN='ridge'` is now the default in snap_fit.py / axis_check.py. Refit of D2 (D3 runs): no snap step accepted, also with
+  `SNAP_CLOSE` (close grooves of unmatched model lines, rows with >= 2 extra lines) + `SNAP_CS` (count in the score) — every
+  step costs axis hit. D2 under ridge: count 82 % (S06 67, S07 51, S15 66, S18 62, S19 8), match 91.5 %, axis 98.3 %.
+- Contour rule test on D2 (`ICP_FACING`): 0.6 -> count S16/S17/S18/S19 81/94/62/8; 0.4 -> 66/88/41/55; 0.25 -> 53/90/12/5:
+  the right amount of CONTOUR lines changes with height. Contours depend on tooth depth / shape (creases do not).
+- Residual split (`residual_split.py`, D2; ribs x 100): position (twist / rotation) residuals are small everywhere
+  (|median| <= 3 % of a rib, except S19 right-mid +8) — the twist is right; mild left/right opposite signs in S01–S02 and
+  S15–S16 (spreading = spacing / size, not twist). GROOVE WIDTH residuals are large in patches: S12–S14 centre +10..+20,
+  S16–S17 right-mid +15..+17, S19 left-mid +27, S01–S02 right-mid +17..+26, S05 right +18 (drawing's groove wider than the
+  model's). GW field already hits its 0.70 cap in every segment above S01; tooth depth (Hrel) is one constant (1.0).
+- **Photos as a shape hint (user, 2026-12-14; reference/4.jpg left side, reference/top_view_insta.webp = Grande size):**
+  ribs = wide flat/round crests + narrow V grooves (dark thin line pairs); towards the lobe necks the ribs bunch / look
+  smaller, on the lobe bulges they spread; top view: crests large on the lobes, smaller and denser near the necks; the
+  spiral looks even (no sudden twist change). Qualitative only (perspective, other size) — drawings stay the reference.
+- **Lobe-phase test** (`lobe_phase.py`, D2; phase 0 = neck, 1 = lobe tip, from the M14 section radius):
+  - position residual vs phase ~ 0 everywhere (|<= 1.3 % of a rib|) -> twist / spacing around the lobes is right;
+  - groove-width residual (drawing wider than model): necks +2.6 / +0.3 / +3.9 / +6.6 (bottom / waist / upper / top),
+    tips +0.1 / 0.0 / +1.4 / +1.4 -> the drawing's grooves are wider AT THE NECKS, more so higher up;
+  - the fitted GW field already drifted that way (waist neck 0.45 vs tip 0.34; grows with height 0.3 -> 0.5).
+  -> supports a STRUCTURED tooth variation: groove width (and probably depth) = f(height, lobe phase) — crest smaller at the
+  necks, as the photos suggest — instead of a free field pinned at its 0.70 cap.

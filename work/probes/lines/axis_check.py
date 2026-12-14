@@ -5,7 +5,7 @@ Measures, in a band |x| <= BAND mm around the axis, every row: drawn line centre
 model -> drawn (extra lines), per segment, front and 3/4.
 usage: python axis_check.py FIELD.json [FIELD2.json ...]   (icp_field / snap_fit output format)"""
 import os, sys, json, numpy as np
-for k, v in dict(ICP_INTERP='cubic', ICP_SIGMA='0.06', ICP_ROUND='0.3,4.0', ICP_GFIELD='1', ICP_PEN_MM='1.1', ICP_PEN_TOP='', ICP_DRAWN='peaks',
+for k, v in dict(ICP_INTERP='cubic', ICP_SIGMA='0.06', ICP_ROUND='0.3,4.0', ICP_GFIELD='1', ICP_PEN_MM='1.1', ICP_PEN_TOP='', ICP_DRAWN='ridge',
                  ICP_FACING='0.6', ICP_DU='1', ICP_DZ='5', ICP_WMATCH='1').items(): os.environ.setdefault(k, v)
 import icp_field as IF, line_count as LC
 BAND = float(os.environ.get('AXIS_BAND', 3.0)); WIN = 4.0           # mm: band for drawn lines; search window for model lines
