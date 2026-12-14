@@ -5,7 +5,7 @@ Measures, in a band |x| <= BAND mm around the axis, every row: drawn line centre
 model -> drawn (extra lines), per segment, front and 3/4.
 usage: python axis_check.py FIELD.json [FIELD2.json ...]   (icp_field / snap_fit output format)"""
 import os, sys, json, numpy as np
-for k, v in dict(ICP_INTERP='cubic', ICP_SIGMA='0.06', ICP_ROUND='0.3,4.0', ICP_GFIELD='1', ICP_PEN_MM='1.1', ICP_PEN_TOP='175,2.2',
+for k, v in dict(ICP_INTERP='cubic', ICP_SIGMA='0.06', ICP_ROUND='0.3,4.0', ICP_GFIELD='1', ICP_PEN_MM='1.1', ICP_PEN_TOP='', ICP_DRAWN='peaks',
                  ICP_FACING='0.6', ICP_DU='1', ICP_DZ='5', ICP_WMATCH='1').items(): os.environ.setdefault(k, v)
 import icp_field as IF, line_count as LC
 BAND = float(os.environ.get('AXIS_BAND', 3.0)); WIN = 4.0           # mm: band for drawn lines; search window for model lines
@@ -55,17 +55,12 @@ def load(path):
     return F, GW, e['g'], e['d34']
 
 
-def peak_lines(D):
-    """drawn line image from the contrast peaks (keeps faint grey lines that the dark threshold < 128 drops), 3 px wide."""
-    import cv2
-    L = np.zeros(D['mask'].shape, np.uint8); P = D['points'].astype(int); L[P[:, 1], P[:, 0]] = 1
-    return (cv2.dilate(L, np.ones((1, 3), np.uint8)) > 0) & D['mask']
+peak_lines = IF.peak_lines
 
 
 if __name__ == '__main__':
     VW = IF.views(); res = {}
-    if os.environ.get('AXIS_DRAWN') == 'peaks':                    # swap the drawn line image for the peak-based one
-        for vn in VW: VW[vn][1]['dark'] = peak_lines(VW[vn][1])
+
     for p in sys.argv[1:]:
         F, GW, g, d34 = load(p); print(p, flush=True); res[p] = {}
         for vn, dd in (('front', 0.0), ('v34', d34)):

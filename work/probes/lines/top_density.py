@@ -4,7 +4,6 @@ from axis_check import IF, LC, load, cen
 import os
 from axis_check import peak_lines
 V, D, _ = IF.views()['front']
-if os.environ.get('AXIS_DRAWN') == 'peaks': D['dark'] = peak_lines(D)
 F, GW, g, d34 = load(sys.argv[1]); Rr, _ = IF.run_view('front', F, g, 0.0, GW)
 H = D['mask'].shape[0]; zr = V['z_of_row'](np.arange(H)); M = np.asarray(Rr['inner_img']); mpp = V['mm_per_px']
 xb = np.linspace(-1, 1, 9)

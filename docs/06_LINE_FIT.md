@@ -397,3 +397,10 @@ order: (1) line count, (2) **axis hit**, (3) line match, then F1 / outline.
   and NO ramp: the hole is gone (4.5–6.9 drawn vs 5–6 model per row, all bins within ~1 line); fit D: front axis 98.2 %
   (S19 100), count 78 % (S18 65, S19 52), match 90.9 %, F1 90.4. Peaks also move the count elsewhere (S01 75→89, S06
   58→78, S07 37→59 better; S13 72→65, S14 59→51, S16 46→38, S17 74→53 worse) — to check (thick strokes holding 2 lines?).
+- **Adopted (user, 2026-12-14):** drawn lines = contrast peaks (`ICP_DRAWN=peaks`, icp_field.views() swaps D['dark'];
+  old mask kept as D['dark_thr']) and NO top ramp (`ICP_PEN_TOP=''`: pen 1.1 mm everywhere). Default in snap_fit.py and
+  axis_check.py. All earlier numbers in this file use the dark mask + ramp.
+- Refit D2 (from D, same settings: MERGE, END 40,160,8,2.5, BANDS 120,155,8,2.5, axis weight 8): **count 83 %** (best so far),
+  match 91.5 %, front F1 91.0, 3/4 F1 75.4, front axis 97.7 % (S02 96, S13 81, S14 91, S15 90, rest 98–100), 3/4 axis 62.2 %;
+  bend max 0.040, tooth width 0.48–1.51. Count still failing: S07 59, S14 69, S16 44, S17 53, S18 63, S19 61.
+  icp_field_axisD2.json.

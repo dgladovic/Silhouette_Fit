@@ -6,7 +6,7 @@ Steps are kept if the line match improves and the line count does not fall by mo
 usage: python snap_fit.py START.json OUT.json"""
 import os, sys, json, time, warnings, numpy as np, cv2
 warnings.filterwarnings('ignore')
-for k, v in dict(ICP_INTERP='cubic', ICP_SIGMA='0.06', ICP_ROUND='0.3,4.0', ICP_GFIELD='1', ICP_PEN_MM='1.1', ICP_PEN_TOP='175,2.2',
+for k, v in dict(ICP_INTERP='cubic', ICP_SIGMA='0.06', ICP_ROUND='0.3,4.0', ICP_GFIELD='1', ICP_PEN_MM='1.1', ICP_PEN_TOP='', ICP_DRAWN='peaks',
                  ICP_FACING='0.6', ICP_DU='1', ICP_DZ='5', ICP_WMATCH='1').items(): os.environ.setdefault(k, v)
 import icp_field as IF, rounded as RD, line_count as LC
 V, D, TH = IF.views()['front']; K = RD.K; DP = D['points']; PR, PC = DP[:, 1].astype(int), DP[:, 0].astype(int)

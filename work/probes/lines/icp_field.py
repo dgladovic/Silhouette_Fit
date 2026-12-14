@@ -10,7 +10,25 @@ from scipy.ndimage import gaussian_filter
 warnings.filterwarnings('ignore')
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import lines as L, rounded as RD, geometry as G, drift_test as DT
-from scan_rounded import SH, ST, cam, views
+from scan_rounded import SH, ST, cam, views as _views0
+_DRAWN_DONE = []
+
+
+def peak_lines(D):
+    """drawn line image from the contrast peaks (D['points'], prominence 25), 3 px wide: keeps the faint grey lines at the top
+    of the front drawing that the dark threshold (img < 128) drops (2026-12-14, docs/06 'S19')."""
+    Lm = np.zeros(D['mask'].shape, np.uint8); P = D['points'].astype(int); Lm[P[:, 1], P[:, 0]] = 1
+    return (cv2.dilate(Lm, np.ones((1, 3), np.uint8)) > 0) & D['mask']
+
+
+def views():
+    """the drawn views; ICP_DRAWN=peaks (standard since 2026-12-14) swaps D['dark'] for peak_lines(D) (old mask kept as 'dark_thr')."""
+    VW = _views0()
+    if os.environ.get('ICP_DRAWN', 'dark') == 'peaks' and not _DRAWN_DONE:
+        for k in ('front', 'v34'):
+            D = VW[k][1]; D['dark_thr'] = D['dark']; D['dark'] = peak_lines(D)
+        _DRAWN_DONE.append(1)
+    return VW
 
 Z = np.arange(0.0, 190.0 + 1e-9, L.DZ)
 Q0 = G.points(SH, Z, ST, built=True)
